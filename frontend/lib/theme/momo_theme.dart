@@ -114,56 +114,216 @@ class MoMoTheme {
     BorderRadius? borderRadius,
     Border? border,
     bool glow = false,
-    Color glowColor = MoMoColors.yellow,
+    Color glowColor = MoMoColors.teal,
   }) {
     return BoxDecoration(
       color: color ?? MoMoColors.cardNavy,
       borderRadius: borderRadius ?? BorderRadius.circular(20),
-      border: border ?? Border.all(color: MoMoColors.borderSubtle, width: 1),
+      border: border ?? Border.all(color: MoMoColors.borderSubtle, width: 1.2),
       boxShadow: glow
           ? [
               BoxShadow(
-                color: glowColor.withOpacity(0.22),
-                blurRadius: 20,
+                color: glowColor.withOpacity(0.25),
+                blurRadius: 24,
                 spreadRadius: 2,
-                offset: const Offset(0, 6),
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ]
           : [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
+                color: const Color(0xFF0F172A).withOpacity(0.06),
+                blurRadius: 18,
+                spreadRadius: 0,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: const Color(0xFF0F172A).withOpacity(0.03),
+                blurRadius: 4,
+                spreadRadius: 0,
                 offset: const Offset(0, 2),
               ),
             ],
     );
   }
 
+  // 3D Elevated Card with Bevel & Multi-layered Shadows
+  static BoxDecoration threeDCardDecoration({
+    Color? baseColor,
+    BorderRadius? borderRadius,
+    Color? glowColor,
+    bool isInteractive = true,
+  }) {
+    final radius = borderRadius ?? BorderRadius.circular(22);
+    return BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          baseColor ?? Colors.white,
+          baseColor != null ? baseColor.withOpacity(0.95) : const Color(0xFFF8FAFC),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: radius,
+      border: Border.all(
+        color: const Color(0xFFE2E8F0),
+        width: 1.2,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: (glowColor ?? const Color(0xFF0F172A)).withOpacity(0.07),
+          blurRadius: 20,
+          spreadRadius: -2,
+          offset: const Offset(0, 10),
+        ),
+        BoxShadow(
+          color: (glowColor ?? const Color(0xFF0F172A)).withOpacity(0.04),
+          blurRadius: 6,
+          spreadRadius: 0,
+          offset: const Offset(0, 3),
+        ),
+        const BoxShadow(
+          color: Colors.white,
+          blurRadius: 0,
+          spreadRadius: 0,
+          offset: Offset(0, -1),
+        ),
+      ],
+    );
+  }
+
+  // 3D Deep Hero Card with Volumetric Lighting
+  static BoxDecoration threeDHeroDecoration({
+    List<Color>? gradientColors,
+    BorderRadius? borderRadius,
+    Color glowColor = MoMoColors.teal,
+  }) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        colors: gradientColors ?? [
+          const Color(0xFF06212D),
+          const Color(0xFF0B3347),
+          const Color(0xFF041B26),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: borderRadius ?? BorderRadius.circular(24),
+      border: Border.all(
+        color: glowColor.withOpacity(0.4),
+        width: 1.5,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: glowColor.withOpacity(0.28),
+          blurRadius: 30,
+          spreadRadius: 0,
+          offset: const Offset(0, 14),
+        ),
+        BoxShadow(
+          color: Colors.black.withOpacity(0.20),
+          blurRadius: 10,
+          spreadRadius: 0,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
+  // 3D Tactile Floating Icon Box
+  static BoxDecoration threeDIconBoxDecoration({
+    required Color color,
+    double radius = 14,
+  }) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          color.withOpacity(0.25),
+          color.withOpacity(0.10),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: color.withOpacity(0.5),
+        width: 1.2,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: color.withOpacity(0.20),
+          blurRadius: 12,
+          offset: const Offset(0, 5),
+        ),
+        const BoxShadow(
+          color: Colors.white70,
+          blurRadius: 0,
+          offset: Offset(0, -1),
+        ),
+      ],
+    );
+  }
+
+  // 3D Tactile Pushable Button Decoration
+  static BoxDecoration threeDButtonDecoration({
+    required Color baseColor,
+    required Color shadowColor,
+    double radius = 14,
+  }) {
+    return BoxDecoration(
+      color: baseColor,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: [
+        BoxShadow(
+          color: shadowColor,
+          blurRadius: 0,
+          offset: const Offset(0, 4),
+        ),
+        BoxShadow(
+          color: shadowColor.withOpacity(0.3),
+          blurRadius: 12,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
   static BoxDecoration get walletCardDecoration => BoxDecoration(
     gradient: const LinearGradient(
-      colors: [Color(0xFFFFCC00), Color(0xFFFFB300)],
+      colors: [Color(0xFFFFD100), Color(0xFFFFB300)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: BorderRadius.circular(22),
+    border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
     boxShadow: [
       BoxShadow(
-        color: MoMoColors.yellow.withOpacity(0.35),
-        blurRadius: 18,
-        offset: const Offset(0, 6),
+        color: const Color(0xFFFFD100).withOpacity(0.38),
+        blurRadius: 22,
+        spreadRadius: 0,
+        offset: const Offset(0, 10),
+      ),
+      BoxShadow(
+        color: Colors.black.withOpacity(0.06),
+        blurRadius: 6,
+        offset: const Offset(0, 3),
       ),
     ],
   );
 
   static BoxDecoration get creditCardDecoration => BoxDecoration(
-    color: MoMoColors.cardNavy,
-    borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: MoMoColors.yellow.withOpacity(0.5), width: 1.5),
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(22),
+    border: Border.all(color: MoMoColors.teal.withOpacity(0.4), width: 1.5),
     boxShadow: [
       BoxShadow(
-        color: MoMoColors.yellow.withOpacity(0.10),
-        blurRadius: 14,
-        offset: const Offset(0, 4),
+        color: MoMoColors.teal.withOpacity(0.15),
+        blurRadius: 18,
+        offset: const Offset(0, 8),
       ),
     ],
   );
@@ -178,9 +338,9 @@ class MoMoTheme {
       borderRadius: BorderRadius.circular(30),
       boxShadow: [
         BoxShadow(
-          color: colors.last.withOpacity(0.3),
-          blurRadius: 8,
-          offset: const Offset(0, 3),
+          color: colors.last.withOpacity(0.35),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
         ),
       ],
     );

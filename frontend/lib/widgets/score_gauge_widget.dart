@@ -307,17 +307,33 @@ class _CreditGaugePainter extends CustomPainter {
     final activeSweepAngle = totalSweepAngle * progressFraction;
 
     if (activeSweepAngle > 0.01) {
+      // 3D Shadow under arc
+      final shadowArcPaint = Paint()
+        ..color = Colors.black.withOpacity(0.3)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth + 4.0
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(center.dx, center.dy + 3), radius: radius),
+        startAngle,
+        activeSweepAngle,
+        false,
+        shadowArcPaint,
+      );
+
       final activeArcPaint = Paint()
         ..shader = SweepGradient(
           startAngle: startAngle,
           endAngle: startAngle + totalSweepAngle,
           colors: const [
-            MoMoColors.bronze,
-            MoMoColors.silver,
-            MoMoColors.gold,
-            MoMoColors.platinum,
+            MoMoColors.tier1Start,
+            MoMoColors.tier2Grow,
+            MoMoColors.tier3Thrive,
+            MoMoColors.tier4Prime,
           ],
-          stops: const [0.0, 0.4, 0.75, 1.0],
+          stops: const [0.0, 0.35, 0.70, 1.0],
           transform: GradientRotation(startAngle - math.pi * 0.85),
         ).createShader(Rect.fromCircle(center: center, radius: radius))
         ..style = PaintingStyle.stroke
@@ -330,6 +346,21 @@ class _CreditGaugePainter extends CustomPainter {
         activeSweepAngle,
         false,
         activeArcPaint,
+      );
+
+      // Specular highlight on top half of arc for 3D glass sheen
+      final specularPaint = Paint()
+        ..color = Colors.white.withOpacity(0.40)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius - 2.5),
+        startAngle,
+        activeSweepAngle,
+        false,
+        specularPaint,
       );
 
       // Glowing dot at the tip
