@@ -1,0 +1,38 @@
+-- Extended loan tracking fields
+ALTER TABLE loans ADD COLUMN outstanding_balance REAL DEFAULT 0;
+ALTER TABLE loans ADD COLUMN amount_settled REAL DEFAULT 0;
+ALTER TABLE loans ADD COLUMN amount_paid REAL DEFAULT 0;
+ALTER TABLE loans ADD COLUMN penalty_fees REAL DEFAULT 0;
+ALTER TABLE loans ADD COLUMN rollover_count INTEGER DEFAULT 0;
+ALTER TABLE loans ADD COLUMN disbursed_at TEXT;
+
+-- Initialise outstanding_balance from total_due for existing loans
+UPDATE loans SET outstanding_balance = total_due
+  WHERE (outstanding_balance IS NULL OR outstanding_balance = 0) AND total_due > 0;
+
+-- Mark disbursed_at for already-disbursed loans
+UPDATE loans SET disbursed_at = updated_at
+  WHERE status IN ('disbursed','repaying','completed','defaulted')
+    AND (disbursed_at IS NULL OR disbursed_at = '');
+
+-- Gamification (daily logins, XP, quiz streaks)
+CREATE TABLE IF NOT EXISTS user_gamification (
+  user_id          TEXT PRIMARY KEY,
+  xp_points        INTEGER DEFAULT 0,
+  login_streak     INTEGER DEFAULT 0,
+  last_login_date  TEXT,
+  quizzes_completed INTEGER DEFAULT 0,
+  updated_at       TEXT
+);
+
+-- Support disputes
+CREATE TABLE IF NOT EXISTS disputes (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  loan_id     TEXT,
+  subject     TEXT NOT NULL,
+  description TEXT NOT NULL,
+  status      TEXT DEFAULT 'open',
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_disputes_user ON disputes(user_id, status);
