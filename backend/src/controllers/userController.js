@@ -1,4 +1,5 @@
 import { createUser, getUserByMomoId, getUserById, registerUser, getUserByPhone } from '../models/userModel.js';
+import { checkAccountHolderActive } from '../services/momoApiClient.js';
 import { countUserTransactions, getFirstEventDate } from '../models/transactionEventModel.js';
 import { hasActiveDefault } from '../models/loanModel.js';
 import { errorResponse, NotFoundError } from '../lib/errors.js';
@@ -122,10 +123,18 @@ export async function register(c) {
       return c.json({ error: 'MISSING_FIELDS', message: 'All fields are required' }, 400);
     }
 
+
     let user = await getUserByPhone(c.env.DB, phone_number);
     if (user) {
       return c.json({ error: 'USER_EXISTS', message: 'User with this phone number already exists' }, 400);
     }
+
+    // Verify with MoMo API
+    const isMomoActive = await checkAccountHolderActive(c.env, phone_number);
+    if (!isMomoActive) {
+      return c.json({ error: 'INVALID_MOMO_ACCOUNT', message: 'Phone number is not an active MTN MoMo account' }, 400);
+    }
+
 
     const momoUserId = phone_number; // using phone number as momo id for now
     user = await registerUser(c.env.DB, momoUserId, phone_number, full_name, sa_id, pin);
@@ -149,10 +158,18 @@ export async function login(c) {
       return c.json({ error: 'MISSING_CREDENTIALS', message: 'Phone number and PIN are required' }, 400);
     }
 
+
     let user = await getUserByPhone(c.env.DB, phone_number);
     if (!user || user.pin !== pin) {
       return c.json({ error: 'INVALID_CREDENTIALS', message: 'Invalid phone number or PIN' }, 401);
     }
+
+    // Verify with MoMo API on login to ensure account wasn't suspended
+    const isMomoActive = await checkAccountHolderActive(c.env, phone_number);
+    if (!isMomoActive) {
+      return c.json({ error: 'MOMO_ACCOUNT_SUSPENDED', message: 'Your MTN MoMo account is suspended or inactive' }, 403);
+    }
+
 
     return c.json({ 
       user, 

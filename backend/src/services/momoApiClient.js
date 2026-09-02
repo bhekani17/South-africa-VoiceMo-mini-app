@@ -174,3 +174,34 @@ export async function sendRemittance(env, momoUserId, amount, referenceId) {
   await handleResponse(res);
   return { referenceId, status: 'PENDING' };
 }
+
+/**
+ * ── ACCOUNT HOLDER API (Verify if user exists and is active) ──
+ * GET /collection/v1_0/accountholder/{partyIdType}/{partyId}/active
+ */
+export async function checkAccountHolderActive(env, phone, product = 'collection') {
+  if (!env?.MOMO_SUBSCRIPTION_KEY) return true; // Mock as true for local dev without keys
+
+  const baseUrl = env.MOMO_BASE_URL || 'https://sandbox.momodeveloper.mtn.com';
+  const token = await getAccessToken(env, product);
+
+  try {
+    const res = await fetch(`${baseUrl}/${product}/v1_0/accountholder/MSISDN/${phone}/active`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'X-Target-Environment': env.MOMO_ENV || 'sandbox',
+        'Ocp-Apim-Subscription-Key': env.MOMO_SUBSCRIPTION_KEY,
+      },
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      return data.result === true;
+    }
+    return false;
+  } catch (e) {
+    console.error("Failed to check account holder status", e);
+    return false;
+  }
+}
