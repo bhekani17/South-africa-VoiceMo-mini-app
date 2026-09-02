@@ -31,3 +31,12 @@ queue = "txn-events"
 queue = "txn-events"
 max_batch_size = 50
 max_batch_timeout = 5
+
+[vars]
+DEMO_MODE = "true"
+MOMO_COLLECTION_KEY = "c6aa9738-7e6b-4de5-ad8c-947fbdee032f:07069f088b8c4e48ade327c18289609a"
+MOMO_DISBURSEMENT_KEY = "c6aa9738-7e6b-4de5-ad8c-947fbdee032f:07069f088b8c4e48ade327c18289609a"
+MOMO_SUBSCRIPTION_KEY = "dbb663a2429e4d9ca84dbbcbe2bb59e6"
+MOMO_BASE_URL = "https://proxy.momoapi.mtn.com"
+MOMO_ENV = "mtnsouthafrica"
+MOMO_CURRENCY = "ZAR"

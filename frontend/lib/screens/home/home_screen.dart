@@ -716,65 +716,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 14),
             ],
 
-            // Active Loans or Loan Promo Banner
-            if (appState.activeLoans.isNotEmpty) ...[
-              const Text(
-                'Active Loan',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-              ),
-              const SizedBox(height: 8),
-              ...appState.activeLoans.map((loan) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: MoMoColors.navyBackground,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: MoMoColors.yellow.withOpacity(0.4)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: MoMoColors.yellow.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.receipt_rounded, color: MoMoColors.yellow, size: 22),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              loan.title,
-                              style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 13),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Due in ${loan.daysRemaining} days • Total R ${loan.totalRepayable.toStringAsFixed(2)}',
-                              style: const TextStyle(color: MoMoColors.textSecondary, fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ElevatedButton(
-                        onPressed: () => widget.onNavigateToTab?.call(2),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: MoMoColors.yellow,
-                          foregroundColor: MoMoColors.textDark,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        child: const Text('Manage', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              const SizedBox(height: 12),
-            ],
+
 
             // Recent Transactions Section
             const Text(
