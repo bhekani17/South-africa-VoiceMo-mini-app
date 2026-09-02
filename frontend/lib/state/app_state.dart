@@ -185,42 +185,41 @@ class AppState extends ChangeNotifier {
       final loansData = await ApiClient.getUserLoans(userId);
       
       final user = summary['user'];
+      final displayPhone = user['momo_user_id']?.toString() ?? phone;
       _currentUser = UserProfile(
-        id: user['id'],
-        fullName: 'MoMo API User',
-        phoneNumber: user['momo_user_id'],
-        saIdNumber: '9204155829088',
-        email: 'user@momo.za',
-        ficaTier: FicaTier.tier2Verified,
-        baseCreditScore: scoreData['score'] ?? 500,
-        walletBalance: 2450.00, // Mock balance as MoMo doesn't provide real balance via these endpoints
-        memberSince: DateTime.parse(user['created_at']),
+        id: user['id']?.toString() ?? '',
+        fullName: displayPhone,
+        phoneNumber: displayPhone,
+        saIdNumber: '',
+        email: '',
+        ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
+        baseCreditScore: (scoreData['score'] as num?)?.toInt() ?? 0,
+        walletBalance: 0.0,
+        memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),
       );
 
       _activeLoans.clear();
       final List<dynamic> rawLoans = loansData['loans'] ?? [];
-      for (var loan in rawLoans) {
+      for (final loan in rawLoans) {
+        final disbursedRaw = loan['disbursed_at']?.toString() ?? loan['created_at']?.toString();
         _activeLoans.add(ActiveLoan(
           id: loan['id'].toString(),
           title: 'MoMo Advance',
-          principal: (loan['principal'] as num).toDouble(),
-          totalRepayable: (loan['total_due'] as num).toDouble(),
-          amountPaid: (loan['amount_paid'] as num).toDouble(),
-          disbursedAt: DateTime.parse(loan['disbursed_at']),
-          dueDate: DateTime.parse(loan['due_date']),
+          principal: (loan['principal'] as num?)?.toDouble() ?? 0,
+          totalRepayable: (loan['total_due'] as num?)?.toDouble() ?? 0,
+          amountPaid: (loan['amount_paid'] as num?)?.toDouble() ?? 0,
+          disbursedAt: DateTime.tryParse(disbursedRaw ?? '') ?? DateTime.now(),
+          dueDate: DateTime.tryParse(loan['due_date']?.toString() ?? '') ?? DateTime.now().add(const Duration(days: 30)),
         ));
       }
 
       _isAuthenticated = true;
       notifyListeners();
       return true;
-    } catch(e) {
+    } catch (e) {
       print('API Login Error: $e');
-      // Fallback for UI testing if API fails
-      _isAuthenticated = true;
-      notifyListeners();
-      return true; 
+      return false;
     }
   }
 
@@ -231,15 +230,16 @@ class AppState extends ChangeNotifier {
     required String pin,
   }) {
     if (fullName.isNotEmpty && saId.length == 13 && phone.isNotEmpty && pin.length >= 4) {
+      final normalizedPhone = phone.startsWith('+27') ? phone : '+27${phone.replaceFirst(RegExp(r'^0'), '')}';
       _currentUser = UserProfile(
-        id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
+        id: '',
         fullName: fullName,
-        phoneNumber: phone.startsWith('+27') ? phone : '+27 ${phone.replaceAll('^0', '')}',
+        phoneNumber: normalizedPhone,
         saIdNumber: saId,
-        email: '${fullName.toLowerCase().replaceAll(' ', '.')}@momo.za',
-        ficaTier: FicaTier.tier2Verified,
-        baseCreditScore: 520, // Starting score for new verified registration
-        walletBalance: 500.00, // Welcome gift
+        email: '',
+        ficaTier: FicaTier.tier1Basic,
+        baseCreditScore: 0,
+        walletBalance: 0.0,
         memberSince: DateTime.now(),
         lastScoreUpdate: DateTime.now(),
       );
@@ -829,79 +829,50 @@ class AppState extends ChangeNotifier {
         .where((p) => p.category == CreditPurchaseCategory.groceriesRetail)
         .fold(0.0, (sum, p) => sum + p.purchaseAmount);
 
-    final baseUtilities = billTotal > 0 ? billTotal : 1240.0;
-    final baseSpaza = spazaTotal > 0 ? spazaTotal : 920.0;
-    final baseGroceries = groceriesTotal > 0 ? groceriesTotal : 890.0;
-    const baseTransport = 340.0;
-    const baseAirtime = 280.0;
-    const baseDiscretionary = 180.0;
-    final total = baseUtilities + baseSpaza + baseGroceries + baseTransport + baseAirtime + baseDiscretionary;
+    final categories = <SpendingCategory>[];
+    final total = billTotal + spazaTotal + groceriesTotal;
+    if (total == 0) return categories;
 
     double pct(double v) => double.parse(((v / total) * 100).toStringAsFixed(1));
 
-    return [
-      SpendingCategory(
+    if (billTotal > 0) {
+      categories.add(SpendingCategory(
         type: SpendingCategoryType.utilities,
         title: 'Utilities & Bills',
-        amount: baseUtilities,
-        percentage: pct(baseUtilities),
-        transactionCount: _paidBills.length + 8,
+        amount: billTotal,
+        percentage: pct(billTotal),
+        transactionCount: _paidBills.length,
         icon: Icons.electrical_services_rounded,
         color: const Color(0xFF3B82F6),
         creditSignalBenefit: 'Consistent bill payments account for 10% of your credit score.',
-      ),
-      SpendingCategory(
+      ));
+    }
+    if (spazaTotal > 0) {
+      categories.add(SpendingCategory(
         type: SpendingCategoryType.informalSpaza,
         title: 'Spaza & Informal Merchants',
-        amount: baseSpaza,
-        percentage: pct(baseSpaza),
-        transactionCount: 14,
+        amount: spazaTotal,
+        percentage: pct(spazaTotal),
+        transactionCount: _creditPurchases.where((p) => p.category == CreditPurchaseCategory.spazaInformal).length,
         icon: Icons.storefront_rounded,
         color: const Color(0xFFF97316),
         isInformalOrSmallBiz: true,
         creditSignalBenefit: 'Unique to MoMo: informal merchant payments boost your stability score.',
-      ),
-      SpendingCategory(
+      ));
+    }
+    if (groceriesTotal > 0) {
+      categories.add(SpendingCategory(
         type: SpendingCategoryType.groceries,
         title: 'Groceries & Food',
-        amount: baseGroceries,
-        percentage: pct(baseGroceries),
-        transactionCount: 12,
+        amount: groceriesTotal,
+        percentage: pct(groceriesTotal),
+        transactionCount: _creditPurchases.where((p) => p.category == CreditPurchaseCategory.groceriesRetail).length,
         icon: Icons.shopping_cart_rounded,
         color: const Color(0xFF10B981),
         creditSignalBenefit: 'Regular grocery spending confirms consistent wallet usage.',
-      ),
-      SpendingCategory(
-        type: SpendingCategoryType.transport,
-        title: 'Transport & Combi',
-        amount: baseTransport,
-        percentage: pct(baseTransport),
-        transactionCount: 8,
-        icon: Icons.directions_bus_rounded,
-        color: const Color(0xFFA78BFA),
-        creditSignalBenefit: 'Transit payments confirm community activity and location signals.',
-      ),
-      SpendingCategory(
-        type: SpendingCategoryType.airtimeData,
-        title: 'Airtime & Data',
-        amount: baseAirtime,
-        percentage: pct(baseAirtime),
-        transactionCount: 6,
-        icon: Icons.wifi_rounded,
-        color: const Color(0xFF06B6D4),
-        creditSignalBenefit: 'MoMo airtime purchases are a top-weighted regular credit signal.',
-      ),
-      SpendingCategory(
-        type: SpendingCategoryType.discretionary,
-        title: 'Entertainment & Other',
-        amount: baseDiscretionary,
-        percentage: pct(baseDiscretionary),
-        transactionCount: 4,
-        icon: Icons.sports_soccer_rounded,
-        color: const Color(0xFFEC4899),
-        creditSignalBenefit: 'Moderate discretionary spend shows balanced financial management.',
-      ),
-    ];
+      ));
+    }
+    return categories;
   }
 
   List<InformalMerchantRecord> _buildInformalMerchants() {
@@ -922,60 +893,7 @@ class AppState extends ChangeNotifier {
       );
     }).toList();
 
-    final defaults = [
-      InformalMerchantRecord(
-        merchantName: "Mama Thandi's Spaza",
-        category: 'Spaza Shop',
-        location: 'Soweto, Johannesburg',
-        totalSpent: 340.00,
-        visitCount: 8,
-        scorePointsEarned: 12,
-        lastVisit: DateTime.now().subtract(const Duration(days: 2)),
-        icon: Icons.storefront_rounded,
-      ),
-      InformalMerchantRecord(
-        merchantName: 'Kasi Chicken & Chips',
-        category: 'Township Fast Food',
-        location: 'Katlehong, East Rand',
-        totalSpent: 210.00,
-        visitCount: 5,
-        scorePointsEarned: 8,
-        lastVisit: DateTime.now().subtract(const Duration(days: 5)),
-        icon: Icons.restaurant_rounded,
-      ),
-      InformalMerchantRecord(
-        merchantName: 'Bra Sipho Hardware',
-        category: 'Township Hardware',
-        location: 'Tembisa, Ekurhuleni',
-        totalSpent: 185.00,
-        visitCount: 3,
-        scorePointsEarned: 6,
-        lastVisit: DateTime.now().subtract(const Duration(days: 12)),
-        icon: Icons.hardware_rounded,
-      ),
-      InformalMerchantRecord(
-        merchantName: "Dudu's Salon & Hair",
-        category: 'Personal Care',
-        location: 'Diepsloot, Pretoria',
-        totalSpent: 125.00,
-        visitCount: 2,
-        scorePointsEarned: 5,
-        lastVisit: DateTime.now().subtract(const Duration(days: 18)),
-        icon: Icons.content_cut_rounded,
-      ),
-      InformalMerchantRecord(
-        merchantName: 'Township SME Bakery',
-        category: 'Kasi Bakery',
-        location: 'Gugulethu, Cape Town',
-        totalSpent: 60.00,
-        visitCount: 4,
-        scorePointsEarned: 5,
-        lastVisit: DateTime.now().subtract(const Duration(days: 7)),
-        icon: Icons.bakery_dining_rounded,
-      ),
-    ];
-
-    return fromPurchases.isNotEmpty ? [...fromPurchases, ...defaults] : defaults;
+    return fromPurchases;
   }
 }
 

@@ -1,75 +1,72 @@
 import 'package:flutter/material.dart';
 
 class MoMoColors {
-  // MTN MoMo Brand Colors
+  // MTN MoMo Brand
   static const Color yellow = Color(0xFFFFCC00);
-  static const Color yellowLight = Color(0xFFFFE066);
+  static const Color yellowLight = Color(0xFFFFF3B0);
   static const Color yellowDark = Color(0xFFE5B800);
-  
-  // Backgrounds & Surfaces (Premium Deep Dark Navy)
-  static const Color navyBackground = Color(0xFF0A192F);
-  static const Color navyDeep = Color(0xFF0E223D);
-  static const Color cardNavy = Color(0xFF132A4A);
-  static const Color surfaceLight = Color(0xFF1B3860);
-  static const Color borderSubtle = Color(0xFF234472);
 
-  // Text Colors
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
-  static const Color textDark = Color(0xFF0F172A);
+  // Light Backgrounds & Surfaces (MTN MoMo white style)
+  static const Color navyBackground = Color(0xFFFFFFFF);   // White app background
+  static const Color navyDeep       = Color(0xFFF0F2F5);   // Section backgrounds
+  static const Color cardNavy       = Color(0xFFF8F9FB);   // Cards
+  static const Color surfaceLight   = Color(0xFFEFF1F5);   // Input fills / pressed states
+  static const Color borderSubtle   = Color(0xFFE2E6ED);   // Dividers / borders
 
-  // Status & Tier Colors
-  static const Color bronze = Color(0xFFD97706);
+  // Text Colors (dark on white)
+  static const Color textPrimary   = Color(0xFF111827);    // Near-black headlines
+  static const Color textSecondary = Color(0xFF6B7280);    // Sub-labels
+  static const Color textMuted     = Color(0xFF9CA3AF);    // Captions
+  static const Color textDark      = Color(0xFF111827);    // Alias for onYellow
+
+  // Tier Colors
+  static const Color bronze      = Color(0xFFD97706);
   static const Color bronzeLight = Color(0xFFFDE68A);
-  
-  static const Color silver = Color(0xFF94A3B8);
+  static const Color silver      = Color(0xFF94A3B8);
   static const Color silverLight = Color(0xFFE2E8F0);
-  
-  static const Color gold = Color(0xFFF59E0B);
-  static const Color goldLight = Color(0xFFFEF3C7);
-  
-  static const Color platinum = Color(0xFF06B6D4);
+  static const Color gold        = Color(0xFFF59E0B);
+  static const Color goldLight   = Color(0xFFFEF3C7);
+  static const Color platinum    = Color(0xFF0891B2);
   static const Color platinumLight = Color(0xFFCFFAFE);
 
   // Functional Accents
-  static const Color success = Color(0xFF10B981);
+  static const Color success      = Color(0xFF10B981);
   static const Color successLight = Color(0xFFD1FAE5);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color danger = Color(0xFFEF4444);
-  static const Color error = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
-  static const Color purple = Color(0xFF8B5CF6);
+  static const Color warning      = Color(0xFFF59E0B);
+  static const Color danger       = Color(0xFFEF4444);
+  static const Color error        = Color(0xFFEF4444);
+  static const Color info         = Color(0xFF3B82F6);
+  static const Color purple       = Color(0xFF8B5CF6);
 }
 
 class MoMoTheme {
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: MoMoColors.navyBackground,
       primaryColor: MoMoColors.yellow,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: MoMoColors.yellow,
         secondary: MoMoColors.platinum,
         surface: MoMoColors.cardNavy,
-        background: MoMoColors.navyBackground,
         error: MoMoColors.danger,
         onPrimary: MoMoColors.textDark,
         onSurface: MoMoColors.textPrimary,
       ),
       fontFamily: 'Inter',
-      cardTheme: const CardThemeData(
+      cardTheme: CardThemeData(
         color: MoMoColors.cardNavy,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
           side: BorderSide(color: MoMoColors.borderSubtle, width: 1),
         ),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         iconTheme: IconThemeData(color: MoMoColors.textPrimary),
         titleTextStyle: TextStyle(
@@ -80,15 +77,27 @@ class MoMoTheme {
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: MoMoColors.navyDeep,
+        backgroundColor: MoMoColors.navyBackground,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
+      dividerTheme: const DividerThemeData(color: MoMoColors.borderSubtle),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: MoMoColors.surfaceLight,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        hintStyle: const TextStyle(color: MoMoColors.textMuted),
+      ),
     );
   }
 
-  // Box Decorations
+  // Keep darkTheme alias pointing to lightTheme so main.dart needs no change
+  static ThemeData get darkTheme => lightTheme;
+
   static BoxDecoration cardDecoration({
     Color? color,
     BorderRadius? borderRadius,
@@ -103,17 +112,17 @@ class MoMoTheme {
       boxShadow: glow
           ? [
               BoxShadow(
-                color: glowColor.withOpacity(0.18),
-                blurRadius: 24,
+                color: glowColor.withOpacity(0.22),
+                blurRadius: 20,
                 spreadRadius: 2,
-                offset: const Offset(0, 8),
+                offset: const Offset(0, 6),
               ),
             ]
           : [
               BoxShadow(
-                color: Colors.black.withOpacity(0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
             ],
     );
@@ -121,34 +130,29 @@ class MoMoTheme {
 
   static BoxDecoration get walletCardDecoration => BoxDecoration(
     gradient: const LinearGradient(
-      colors: [Color(0xFF1E3A5F), Color(0xFF0F233D)],
+      colors: [Color(0xFFFFCC00), Color(0xFFFFB300)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: MoMoColors.yellow.withOpacity(0.35), width: 1.2),
     boxShadow: [
       BoxShadow(
-        color: MoMoColors.yellow.withOpacity(0.08),
-        blurRadius: 20,
+        color: MoMoColors.yellow.withOpacity(0.35),
+        blurRadius: 18,
         offset: const Offset(0, 6),
       ),
     ],
   );
 
   static BoxDecoration get creditCardDecoration => BoxDecoration(
-    gradient: const LinearGradient(
-      colors: [Color(0xFF162E4E), Color(0xFF0E1E34)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
+    color: MoMoColors.cardNavy,
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: MoMoColors.yellow.withOpacity(0.4), width: 1.2),
+    border: Border.all(color: MoMoColors.yellow.withOpacity(0.5), width: 1.5),
     boxShadow: [
       BoxShadow(
-        color: MoMoColors.yellow.withOpacity(0.12),
-        blurRadius: 20,
-        offset: const Offset(0, 8),
+        color: MoMoColors.yellow.withOpacity(0.10),
+        blurRadius: 14,
+        offset: const Offset(0, 4),
       ),
     ],
   );
@@ -163,8 +167,8 @@ class MoMoTheme {
       borderRadius: BorderRadius.circular(30),
       boxShadow: [
         BoxShadow(
-          color: colors.last.withOpacity(0.35),
-          blurRadius: 10,
+          color: colors.last.withOpacity(0.3),
+          blurRadius: 8,
           offset: const Offset(0, 3),
         ),
       ],

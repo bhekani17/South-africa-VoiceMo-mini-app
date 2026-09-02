@@ -37,11 +37,10 @@ class _MoCreditAppState extends State<MoCreditApp> {
       child: MaterialApp(
         title: 'MOCREDIT',
         debugShowCheckedModeBanner: false,
-        theme: MoMoTheme.darkTheme,
+        theme: MoMoTheme.lightTheme,
         builder: (context, child) {
-          // Strict mobile container constraints
           return Container(
-            color: Colors.black,
+            color: MoMoColors.navyBackground,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),

@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
           bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
         ),
         decoration: const BoxDecoration(
-          color: MoMoColors.cardNavy,
+          color: MoMoColors.navyBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
           bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
         ),
         decoration: const BoxDecoration(
-          color: MoMoColors.cardNavy,
+          color: MoMoColors.navyBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -260,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: MoMoColors.cardNavy,
+              color: MoMoColors.navyBackground,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: MoMoColors.borderSubtle),
             ),
@@ -339,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const AiAdvisorHomeBanner(),
             const SizedBox(height: 16),
 
-            // 3. MoMo Wallet Balance Card
+            // 3. MoMo Wallet Balance Card (yellow gradient = all text dark)
             Container(
               decoration: MoMoTheme.walletCardDecoration,
               padding: const EdgeInsets.all(18),
@@ -352,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const Expanded(
                         child: Row(
                           children: [
-                            Icon(Icons.account_balance_wallet_rounded, color: MoMoColors.yellow, size: 18),
+                            Icon(Icons.account_balance_wallet_rounded, color: MoMoColors.textDark, size: 18),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -360,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: MoMoColors.textSecondary,
+                                  color: MoMoColors.textDark,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -372,12 +372,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: MoMoColors.success.withOpacity(0.15),
+                          color: Colors.black.withOpacity(0.10),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Text(
                           'ZAR • Active',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.success),
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.textDark),
                         ),
                       ),
                     ],
@@ -391,14 +391,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
-                          color: MoMoColors.textPrimary,
+                          color: MoMoColors.textDark,
                           letterSpacing: -0.5,
                         ),
                       ),
                       IconButton(
                         icon: Icon(
                           _isBalanceVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          color: MoMoColors.textSecondary,
+                          color: MoMoColors.textDark,
                           size: 20,
                         ),
                         onPressed: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
@@ -406,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Divider(color: MoMoColors.borderSubtle, height: 1),
+                  Divider(color: Colors.black.withOpacity(0.12), height: 1),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -414,9 +414,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => _showCashInModal(context),
                           icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
-                          label: const Text('Cash-In Deposit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                          label: const Text('Cash-In', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: MoMoColors.yellow,
+                            backgroundColor: Colors.black.withOpacity(0.15),
                             foregroundColor: MoMoColors.textDark,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -431,8 +431,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           icon: const Icon(Icons.send_rounded, size: 16),
                           label: const Text('Send Money', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: MoMoColors.textPrimary,
-                            side: const BorderSide(color: MoMoColors.borderSubtle),
+                            foregroundColor: MoMoColors.textDark,
+                            side: BorderSide(color: Colors.black.withOpacity(0.20)),
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
@@ -632,7 +632,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: MoMoColors.cardNavy,
+                    color: MoMoColors.navyBackground,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: purchase.category.color.withOpacity(0.4)),
                   ),
@@ -711,7 +711,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: MoMoColors.cardNavy,
+                    color: MoMoColors.navyBackground,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: MoMoColors.yellow.withOpacity(0.4)),
                   ),
