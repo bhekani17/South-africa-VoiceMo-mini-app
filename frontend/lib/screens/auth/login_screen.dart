@@ -10,15 +10,15 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _phoneController = TextEditingController(text: '27788033288');
+  final _phoneController = TextEditingController(text: '27761000001');
   bool _isLoading = false;
   String? _errorMessage;
 
   final List<Map<String, String>> _demoAccounts = [
-    {'name': 'Thabo Nkosi (Platinum 870)', 'phone': '27788033288'},
-    {'name': 'Nomsa Dlamini (Gold 660)', 'phone': '27761000001'},
-    {'name': 'Sipho Mahlangu (Bronze 310)', 'phone': '27834000001'},
-    {'name': 'Zanele Mokoena (No score)', 'phone': '27726000001'},
+    {'name': '1. Thabo Nkosi (PRIME 870 • R15,000 Cap)', 'phone': '27788033288'},
+    {'name': '2. Nomsa Dlamini (THRIVE 660 • R3,000 Cap)', 'phone': '27761000001'},
+    {'name': '3. Sipho Mahlangu (START 310 • Health Mode)', 'phone': '27834000001'},
+    {'name': '4. Zanele Mokoena (New MoMo Account)', 'phone': '27726000001'},
   ];
 
   @override
