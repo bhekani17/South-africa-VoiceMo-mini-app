@@ -22,12 +22,21 @@ class MarketplaceScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              width: 72,
+              height: 72,
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: offer.brandColor.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(offer.iconData, color: offer.brandColor, size: 40),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(36),
+                child: Image.network(
+                  'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 40),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -194,16 +203,23 @@ class MarketplaceScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isLocked ? Colors.grey.withOpacity(0.2) : offer.brandColor.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                isLocked ? Icons.lock_outline_rounded : offer.iconData, 
-                color: isLocked ? Colors.grey : offer.brandColor, 
-                size: 24,
-              ),
+              child: isLocked 
+                ? const Icon(Icons.lock_outline_rounded, color: Colors.grey, size: 24)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                    ),
+                  ),
             ),
             const SizedBox(width: 12),
             Expanded(
