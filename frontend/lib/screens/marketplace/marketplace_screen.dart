@@ -210,16 +210,24 @@ class MarketplaceScreen extends StatelessWidget {
                 color: isLocked ? Colors.grey.withOpacity(0.2) : offer.brandColor.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: isLocked 
-                ? const Icon(Icons.lock_outline_rounded, color: Colors.grey, size: 24)
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
-                    ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: ColorFiltered(
+                  colorFilter: isLocked 
+                      ? const ColorFilter.matrix(<double>[
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0,      0,      0,      0.6, 0,
+                        ])
+                      : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+                  child: Image.network(
+                    'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: isLocked ? Colors.grey : offer.brandColor, size: 24),
                   ),
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
