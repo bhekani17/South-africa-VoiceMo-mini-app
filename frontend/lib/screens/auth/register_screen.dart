@@ -79,19 +79,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
 
     final appState = AppScope.of(context);
-    final success = await appState.register(
+    final errorMsg = await appState.register(
       fullName: name,
       saId: id,
       phone: phone,
       pin: pin,
     );
 
-    if (success) {
+    if (errorMsg == null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Registration failed. Please check your information.';
+        _errorMessage = errorMsg ?? 'Registration failed.';
       });
     }
   }

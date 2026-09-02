@@ -1,3 +1,4 @@
+import "../models/api_exception.dart";
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -173,8 +174,8 @@ class AppState extends ChangeNotifier {
   int get totalInformalMerchantScoreBonus => _buildInformalMerchants().fold(0, (sum, m) => sum + m.scorePointsEarned);
 
   // Authentication Methods
-    Future<bool> login(String phone, String pin) async {
-    if (phone.isEmpty || pin.isEmpty) return false;
+    Future<String?> login(String phone, String pin) async {
+    if (phone.isEmpty || pin.isEmpty) return 'Please provide phone and PIN';
     
     try {
       final loginData = await ApiClient.login(phone, pin);
@@ -216,14 +217,16 @@ class AppState extends ChangeNotifier {
 
       _isAuthenticated = true;
       notifyListeners();
-      return true;
+      return null; // success
+    } on ApiException catch (e) {
+      return e.message;
     } catch (e) {
       print('API Login Error: $e');
-      return false;
+      return 'An unexpected error occurred during login.';
     }
   }
 
-  Future<bool> register({
+  Future<String?> register({
     required String fullName,
     required String saId,
     required String phone,
@@ -248,13 +251,15 @@ class AppState extends ChangeNotifier {
         );
         _isAuthenticated = true;
         notifyListeners();
-        return true;
+        return null;
+      } on ApiException catch (e) {
+        return e.message;
       } catch (e) {
         print('API Register Error: $e');
-        return false;
+        return 'An unexpected error occurred during registration.';
       }
     }
-    return false;
+    return 'Please check all fields and try again.';
   }
 
   void logout() {

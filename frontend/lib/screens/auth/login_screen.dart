@@ -35,14 +35,14 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     final appState = AppScope.of(context);
-    final success = await appState.login(_phoneController.text, _pinController.text);
+    final errorMsg = await appState.login(_phoneController.text, _pinController.text);
 
-    if (success) {
+    if (errorMsg == null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Invalid South African phone number or 4-digit PIN.';
+        _errorMessage = errorMsg ?? 'Login failed.';
       });
     }
   }
