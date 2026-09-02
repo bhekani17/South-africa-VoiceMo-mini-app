@@ -177,18 +177,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   foregroundColor: MoMoColors.textDark,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () {
+                onPressed: () async {
                   final amt = double.tryParse(amountController.text) ?? 0.0;
                   final recipient = nameController.text.trim();
                   final phone = phoneController.text.trim();
 
                   if (amt > 0 && recipient.isNotEmpty) {
-                    final success = AppScope.of(context).sendMoney(amt, phone.isNotEmpty ? phone : '+27 72 000 0000', recipient);
+                    final appState = AppScope.of(context);
                     Navigator.pop(ctx);
+                    final success = await appState.sendMoney(amt, phone.isNotEmpty ? phone : '27788033288', recipient);
+                    if (!context.mounted) return;
                     if (success) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Successfully sent R ${amt.toStringAsFixed(2)} to $recipient!'),
+                          content: Text('Successfully sent R ${amt.toStringAsFixed(2)} to $recipient via MoMo!'),
                           backgroundColor: MoMoColors.success,
                         ),
                       );

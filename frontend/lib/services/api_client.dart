@@ -136,4 +136,57 @@ class ApiClient {
       throw ApiException('Network error or invalid response');
     }
   }
+
+  static Future<Map<String, dynamic>> sendMoney({
+    required String userId,
+    required String recipientPhone,
+    required String recipientName,
+    required double amount,
+    String? note,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/momo/transfer'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'user_id': userId,
+        'recipient_phone': recipientPhone,
+        'recipient_name': recipientName,
+        'amount': amount,
+        'note': note ?? 'Transfer to $recipientName',
+      }),
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
+    try {
+      final errorData = jsonDecode(response.body);
+      throw ApiException(errorData['message'] ?? 'Transfer error', errorData['error']);
+    } catch (e) {
+      if (e is ApiException) throw e;
+      throw ApiException('Failed to connect to MoMo Transfer API');
+    }
+  }
+
+  static Future<Map<String, dynamic>> requestPayment({
+    required String payerPhone,
+    required double amount,
+    String? message,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/momo/requesttopay'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'payer_phone': payerPhone,
+        'amount': amount,
+        'message': message ?? 'MoMo Payment Request',
+      }),
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
+    try {
+      final errorData = jsonDecode(response.body);
+      throw ApiException(errorData['message'] ?? 'Request to Pay error', errorData['error']);
+    } catch (e) {
+      if (e is ApiException) throw e;
+      throw ApiException('Failed to connect to MoMo Request to Pay API');
+    }
+  }
 }
+

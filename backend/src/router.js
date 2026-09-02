@@ -15,6 +15,8 @@ import { getLoanStatementHTML } from './controllers/documentController.js';
 import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 
+import { sendMoneyTransfer, requestPayment, getTransferStatus } from './controllers/transferController.js';
+
 const router = new Hono();
 
 router.use('*', cors({
@@ -27,6 +29,11 @@ router.use('*', cors({
 router.get('/', c => c.json({ service: 'MoMo Credit Mini-App API', version: '2.0.0', status: 'ok' }));
 router.get('/health', c => c.json({ status: 'ok', timestamp: new Date().toISOString() }));
 router.get('/v1/momo/balance', getMomoWalletBalance);
+
+// ── MoMo Transfers & Payments ───────────────────────────
+router.post('/v1/momo/transfer', sendMoneyTransfer);
+router.post('/v1/momo/requesttopay', requestPayment);
+router.get('/v1/momo/transfers/:referenceId', getTransferStatus);
 
 // ── API Documentation (Swagger) ───────────────────────
 router.get('/docs', swaggerUI({ url: '/openapi.json' }));
