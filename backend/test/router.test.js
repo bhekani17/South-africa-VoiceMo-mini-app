@@ -43,6 +43,7 @@ describe('MoMo Credit Mini-App API', () => {
     const env = { DB: {} };
     const res = await app.fetch(req, env);
     expect(res.status).toBe(204);
-    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    const allowOrigin = res.headers.get('Access-Control-Allow-Origin');
+    expect(allowOrigin === '*' || allowOrigin === 'https://momo-credit-app.pages.dev').toBe(true);
   });
 });

@@ -1,17 +1,21 @@
-// MTN MoMo API client — Collections, Disbursements, Remittance, KYC, Balances
+// MTN MoMo API client — Collections (v1.0 & v2.0), Disbursements, KYC, Balances, Sandbox Provisioning
 // Follows strictly the Official MTN API Specs (Authorization, X-Target-Environment, UUIDs, ISO 4217 Currency)
 
-class MoMoApiError extends Error {
+export class MoMoApiError extends Error {
   constructor(status, errorReason) {
-    super(typeof errorReason === 'string' ? errorReason : (errorReason.message || errorReason.error || 'MoMo API Error'));
+    const msg = typeof errorReason === 'string'
+      ? errorReason
+      : (errorReason.message || errorReason.error || errorReason.errorReason || `MoMo API Error (${status})`);
+    super(msg);
     this.status = status;
     this.code = errorReason.code || errorReason.statusCode || 'UNKNOWN';
     this.name = 'MoMoApiError';
+    this.details = errorReason;
   }
 }
 
 /**
- * Format phone number to MTN South Africa MSISDN standard without '+'
+ * Format phone number to MTN South Africa / International MSISDN standard without '+'
  */
 export function formatMsisdn(phone) {
   if (!phone) return '27788033288';
@@ -40,9 +44,6 @@ export function generateReferenceId() {
 
 /**
  * Decode the MTN MoMo Mini App JWT token and extract the MSISDN.
- * The token is provided by the MoMo SDK automatically when the mini app opens.
- * MTN places the MSISDN in the payload under msisdn, sub, or phone_number.
- * Returns the formatted MSISDN string, or null if the token is missing/malformed.
  */
 export function decodeMiniAppToken(token) {
   if (!token) return null;
@@ -60,10 +61,24 @@ export function decodeMiniAppToken(token) {
 }
 
 /**
+ * Get the configured MTN MoMo Base URL
+ */
+export function getBaseUrl(env = {}) {
+  return (env.MOMO_BASE_URL || 'https://sandbox.momodeveloper.mtn.com').replace(/\/+$/, '');
+}
+
+/**
+ * Get the configured Target Environment (sandbox | mtnsouthafrica | live)
+ */
+export function getTargetEnvironment(env = {}) {
+  return env.MOMO_ENV || 'sandbox';
+}
+
+/**
  * Handles API responses according to the MTN MoMo specification
  */
 async function handleResponse(res) {
-  if (res.status === 202) return true; // MoMo uses 202 Accepted for async financial transactions
+  if (res.status === 202) return true; // MoMo uses 202 Accepted for asynchronous financial transactions
   if (res.ok) {
     const text = await res.text();
     return text ? JSON.parse(text) : true;
@@ -72,7 +87,7 @@ async function handleResponse(res) {
   let errorReason = {};
   try {
     errorReason = await res.json();
-  } catch (e) {
+  } catch {
     errorReason = { message: await res.text() };
   }
   throw new MoMoApiError(res.status, errorReason);
@@ -81,7 +96,11 @@ async function handleResponse(res) {
 /**
  * Get Subscription Key for specific product
  */
-function getSubscriptionKey(env, product = 'collection') {
+export function getSubscriptionKey(env = {}, product = 'collection') {
+  if (env.MOMO_SUBSCRIPTION_KEY) return env.MOMO_SUBSCRIPTION_KEY;
+  if (product === 'collection' && env.MOMO_COLLECTION_SUB_KEY) return env.MOMO_COLLECTION_SUB_KEY;
+  if (product === 'disbursement' && env.MOMO_DISBURSEMENT_SUB_KEY) return env.MOMO_DISBURSEMENT_SUB_KEY;
+
   if (product === 'collection') {
     return 'dbb663a2429e4d9ca84dbbcbe2bb59e6';
   }
@@ -92,9 +111,36 @@ function getSubscriptionKey(env, product = 'collection') {
 }
 
 /**
- * Creates the Bearer Token for the specific MoMo product
+ * Extract API User ID and API Key from env
  */
-export async function getAccessToken(env, product = 'collection') {
+export function getApiCredentials(env = {}, product = 'collection') {
+  let raw = '';
+  if (product === 'disbursement' && env.MOMO_DISBURSEMENT_KEY) {
+    raw = env.MOMO_DISBURSEMENT_KEY;
+  } else if (env.MOMO_COLLECTION_KEY) {
+    raw = env.MOMO_COLLECTION_KEY;
+  }
+
+  if (raw && raw.includes(':')) {
+    const [apiUser, apiKey] = raw.split(':');
+    return { apiUser: apiUser.trim(), apiKey: apiKey.trim() };
+  }
+
+  if (env.MOMO_API_USER && env.MOMO_API_KEY) {
+    return { apiUser: env.MOMO_API_USER.trim(), apiKey: env.MOMO_API_KEY.trim() };
+  }
+
+  // Fallback defaults for sandbox testing
+  return {
+    apiUser: 'c6aa9738-7e6b-4de5-ad8c-947fbdee032f',
+    apiKey: '07069f088b8c4e48ade327c18289609a'
+  };
+}
+
+/**
+ * Creates the Bearer Token for the specific MoMo product via OAuth2
+ */
+export async function getAccessToken(env = {}, product = 'collection') {
   const subKey = getSubscriptionKey(env, product);
   
   const cacheKey = `momo_token:${product}`;
@@ -103,12 +149,11 @@ export async function getAccessToken(env, product = 'collection') {
     if (cachedToken) return cachedToken;
   }
 
-  const apiUser = 'c6aa9738-7e6b-4de5-ad8c-947fbdee032f';
-  const apiKey = '07069f088b8c4e48ade327c18289609a';
+  const { apiUser, apiKey } = getApiCredentials(env, product);
   const authString = `${apiUser}:${apiKey}`;
 
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
-  const targetEnv = 'mtnsouthafrica';
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
 
   const res = await fetch(`${baseUrl}/${product}/token/`, {
     method: 'POST',
@@ -130,11 +175,12 @@ export async function getAccessToken(env, product = 'collection') {
 }
 
 /**
- * ── ACCOUNT BALANCE API (COLLECTION / DISBURSEMENT / REMITTANCE) ──
+ * ── ACCOUNT BALANCE API ──
  * GET /{product}/v1_0/account/balance
  */
-export async function getAccountBalance(env, product = 'collection') {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function getAccountBalance(env = {}, product = 'collection') {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, product);
   const token = await getAccessToken(env, product);
 
@@ -142,7 +188,7 @@ export async function getAccountBalance(env, product = 'collection') {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -151,27 +197,45 @@ export async function getAccountBalance(env, product = 'collection') {
 }
 
 /**
- * ── COLLECTION API (REQUEST TO PAY) ──
+ * ── GET ACCOUNT BALANCE IN SPECIFIC CURRENCY ──
+ * GET /{product}/v1_0/account/balance/{currencyCode}
+ */
+export async function getAccountBalanceInSpecificCurrency(env = {}, currencyCode = 'ZAR', product = 'collection') {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, product);
+  const token = await getAccessToken(env, product);
+
+  const res = await fetch(`${baseUrl}/${product}/v1_0/account/balance/${currencyCode}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── COLLECTION API v1.0 (REQUEST TO PAY) ──
  * POST /collection/v1_0/requesttopay
  */
-export async function requestToPay(env, momoUserId, amount, referenceId = generateReferenceId(), message = 'MoMo Payment') {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function requestToPay(env = {}, momoUserId, amount, referenceId = generateReferenceId(), message = 'MoMo Payment') {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, 'collection');
   const token = await getAccessToken(env, 'collection');
   const formattedPhone = formatMsisdn(momoUserId);
-
-  const callbackUrl = env.MOMO_CALLBACK_HOST 
-    ? `https://${env.MOMO_CALLBACK_HOST}/v1/webhooks/momo/collection` 
-    : 'https://momo-credit.pasekamabitsela22.workers.dev/v1/webhooks/momo/collection';
 
   const res = await fetch(`${baseUrl}/collection/v1_0/requesttopay`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
-      // 'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -189,11 +253,12 @@ export async function requestToPay(env, momoUserId, amount, referenceId = genera
 }
 
 /**
- * ── CHECK COLLECTION STATUS ──
+ * ── CHECK COLLECTION STATUS v1.0 ──
  * GET /collection/v1_0/requesttopay/{referenceId}
  */
-export async function checkRequestToPayStatus(env, referenceId) {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function checkRequestToPayStatus(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, 'collection');
   const token = await getAccessToken(env, 'collection');
 
@@ -201,7 +266,97 @@ export async function checkRequestToPayStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── COLLECTION API v2.0 (CREATE PAYMENTS) ──
+ * POST /collection/v2_0/payment
+ * Makes it possible to perform payments via partner gateway (bills, airtime, products)
+ */
+export async function createPaymentsV2(env = {}, {
+  amount,
+  currency,
+  customerReference,
+  serviceProviderUserName = 'MOCREDIT',
+  externalTransactionId,
+  couponId,
+  productId,
+  productOfferingId,
+  receiverMessage = 'MoMo Payment v2.0',
+  senderNote = 'MoMo Payment v2.0',
+  maxNumberOfRetries = 3,
+  includeSenderCharges = false,
+  referenceId = generateReferenceId(),
+  callbackUrl
+}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+  const formattedCustomer = customerReference ? formatMsisdn(customerReference) : undefined;
+  const payCurrency = currency || env.MOMO_CURRENCY || 'ZAR';
+
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'X-Reference-Id': referenceId,
+    'X-Target-Environment': targetEnv,
+    'Ocp-Apim-Subscription-Key': subKey,
+    'Content-Type': 'application/json',
+  };
+
+  if (callbackUrl) {
+    headers['X-Callback-Url'] = callbackUrl;
+  }
+
+  const payload = {
+    externalTransactionId: externalTransactionId || referenceId.substring(0, 12),
+    money: {
+      amount: String(amount),
+      currency: payCurrency,
+    },
+    customerReference: formattedCustomer,
+    serviceProviderUserName,
+    receiverMessage,
+    senderNote,
+    maxNumberOfRetries,
+    includeSenderCharges,
+  };
+
+  if (couponId) payload.couponId = couponId;
+  if (productId) payload.productId = productId;
+  if (productOfferingId) payload.productOfferingId = productOfferingId;
+
+  const res = await fetch(`${baseUrl}/collection/v2_0/payment`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+  });
+
+  await handleResponse(res);
+  return { referenceId, status: 'PENDING', externalTransactionId: payload.externalTransactionId };
+}
+
+/**
+ * ── CHECK COLLECTION STATUS v2.0 (GET PAYMENT STATUS) ──
+ * GET /collection/v2_0/payment/{referenceId}
+ */
+export async function getPaymentV2Status(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v2_0/payment/${referenceId}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -213,24 +368,20 @@ export async function checkRequestToPayStatus(env, referenceId) {
  * ── DISBURSEMENT API (TRANSFER / LOAN DISBURSEMENT) ──
  * POST /disbursement/v1_0/transfer
  */
-export async function disburseLoan(env, momoUserId, amount, referenceId = generateReferenceId(), note = 'MoMo Loan Disbursement') {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function disburseLoan(env = {}, momoUserId, amount, referenceId = generateReferenceId(), note = 'MoMo Loan Disbursement') {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, 'disbursement');
   const token = await getAccessToken(env, 'disbursement');
   const formattedPhone = formatMsisdn(momoUserId);
-
-  const callbackUrl = env.MOMO_CALLBACK_HOST 
-    ? `https://${env.MOMO_CALLBACK_HOST}/v1/webhooks/momo/disbursement` 
-    : 'https://momo-credit.pasekamabitsela22.workers.dev/v1/webhooks/momo/disbursement';
 
   const res = await fetch(`${baseUrl}/disbursement/v1_0/transfer`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
-      // 'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -251,8 +402,9 @@ export async function disburseLoan(env, momoUserId, amount, referenceId = genera
  * ── CHECK DISBURSEMENT STATUS ──
  * GET /disbursement/v1_0/transfer/{referenceId}
  */
-export async function checkTransferStatus(env, referenceId) {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function checkTransferStatus(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, 'disbursement');
   const token = await getAccessToken(env, 'disbursement');
 
@@ -260,7 +412,7 @@ export async function checkTransferStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -272,9 +424,10 @@ export async function checkTransferStatus(env, referenceId) {
  * ── ACCOUNT HOLDER API (Verify if user exists and is active) ──
  * GET /disbursement/v1_0/accountholder/msisdn/{phone}/active
  */
-export async function checkAccountHolderActive(env, phone, product = 'collection') {
+export async function checkAccountHolderActive(env = {}, phone, product = 'collection') {
   try {
-    const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+    const baseUrl = getBaseUrl(env);
+    const targetEnv = getTargetEnvironment(env);
     const subKey = getSubscriptionKey(env, product);
     const token = await getAccessToken(env, product);
     const formattedPhone = formatMsisdn(phone);
@@ -283,7 +436,7 @@ export async function checkAccountHolderActive(env, phone, product = 'collection
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'X-Target-Environment': 'mtnsouthafrica',
+        'X-Target-Environment': targetEnv,
         'Ocp-Apim-Subscription-Key': subKey,
       },
     });
@@ -294,11 +447,8 @@ export async function checkAccountHolderActive(env, phone, product = 'collection
     }
     return false;
   } catch (err) {
-    // We can import AppError, but since it's hard, we just throw a custom object
-    // that the error handler can interpret, or we just rely on a standard Error but 
-    // it's better to just log and return false so login works in sandbox!
     console.error('[checkAccountHolderActive] MoMo API Error:', err.message);
-    return false; // If we can't verify it, assume it's suspended/inactive.
+    return false;
   }
 }
 
@@ -306,8 +456,9 @@ export async function checkAccountHolderActive(env, phone, product = 'collection
  * ── BASIC USER INFO (KYC name confirmation) ──
  * GET /collection/v1_0/accountholder/MSISDN/{phone}/basicuserinfo
  */
-export async function getBasicUserInfo(env, phone) {
-  const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+export async function getBasicUserInfo(env = {}, phone) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
   const subKey = getSubscriptionKey(env, 'collection');
   const token = await getAccessToken(env, 'collection');
   const formattedPhone = formatMsisdn(phone);
@@ -316,10 +467,74 @@ export async function getBasicUserInfo(env, phone) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnsouthafrica',
+      'X-Target-Environment': targetEnv,
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
 
   return await handleResponse(res);
+}
+
+/**
+ * ── SANDBOX PROVISIONING: CREATE API USER ──
+ * POST /v1_0/apiuser
+ */
+export async function createSandboxApiUser(env = {}, apiUserUuid = generateReferenceId(), providerCallbackHost = 'webhook.site') {
+  const baseUrl = getBaseUrl(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/v1_0/apiuser`, {
+    method: 'POST',
+    headers: {
+      'X-Reference-Id': apiUserUuid,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      providerCallbackHost,
+    }),
+  });
+
+  if (res.status === 201 || res.status === 200 || res.status === 202) {
+    return { apiUser: apiUserUuid, created: true };
+  }
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── SANDBOX PROVISIONING: GET API USER DETAILS ──
+ * GET /v1_0/apiuser/{apiUserUuid}
+ */
+export async function getSandboxApiUserDetails(env = {}, apiUserUuid) {
+  const baseUrl = getBaseUrl(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/v1_0/apiuser/${apiUserUuid}`, {
+    method: 'GET',
+    headers: {
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── SANDBOX PROVISIONING: CREATE API KEY ──
+ * POST /v1_0/apiuser/{apiUserUuid}/apikey
+ */
+export async function createSandboxApiKey(env = {}, apiUserUuid) {
+  const baseUrl = getBaseUrl(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/v1_0/apiuser/${apiUserUuid}/apikey`, {
+    method: 'POST',
+    headers: {
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  const data = await handleResponse(res);
+  return data.apiKey;
 }

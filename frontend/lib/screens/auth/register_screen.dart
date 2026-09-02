@@ -86,12 +86,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       pin: pin,
     );
 
+    if (!mounted) return;
+
     if (errorMsg == null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = errorMsg ?? 'Registration failed.';
+        _errorMessage = errorMsg;
       });
     }
   }

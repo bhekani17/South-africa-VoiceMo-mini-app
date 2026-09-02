@@ -31,14 +31,15 @@ class _DevLogPanelState extends State<DevLogPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 320,
+    return Material(
       color: const Color(0xFF1E1E1E), // Dark terminal background
-      child: Column(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Container(
+      child: SizedBox(
+        width: 320,
+        child: Column(
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
                 color: Color(0xFF2D2D2D),
@@ -108,6 +109,7 @@ class _DevLogPanelState extends State<DevLogPanel> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -123,7 +125,7 @@ class _DevLogPanelState extends State<DevLogPanel> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: entry.isMomoApi ? MoMoColors.yellow.withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                color: entry.isMomoApi ? MoMoColors.yellow.withValues(alpha: 0.2) : Colors.blue.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(

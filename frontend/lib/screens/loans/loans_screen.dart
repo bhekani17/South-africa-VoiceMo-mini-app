@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../theme/momo_theme.dart';
 import '../../state/app_state.dart';
-import '../../models/credit_score_model.dart';
 import '../../models/credit_purchase_model.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
 
@@ -48,7 +47,6 @@ class _LoansScreenState extends State<LoansScreen> {
     final available = appState.availableCreditLimit;
     final totalLimit = appState.totalCreditLimit;
     final used = appState.usedCreditLimit;
-    final isBronze = tier.type == TierType.bronze;
     final creditPurchases = appState.creditPurchases;
 
     return Scaffold(

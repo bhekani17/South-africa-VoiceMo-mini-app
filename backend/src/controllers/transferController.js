@@ -113,3 +113,79 @@ export async function getTransferStatus(c) {
     return errorResponse(c, err);
   }
 }
+
+/**
+ * ── CREATE PAYMENT v2.0 (Collection v2_0/payment) ──
+ * POST /v1/momo/v2/payment
+ */
+export async function createPaymentV2Controller(c) {
+  try {
+    const body = await c.req.json();
+    const {
+      amount,
+      currency,
+      customer_reference,
+      service_provider_user_name,
+      external_transaction_id,
+      coupon_id,
+      product_id,
+      product_offering_id,
+      receiver_message,
+      sender_note,
+      max_retries,
+      include_sender_charges
+    } = body;
+
+    if (!amount || !customer_reference) {
+      return c.json({ error: 'MISSING_FIELDS', message: 'customer_reference and amount are required' }, 400);
+    }
+
+    const payAmount = parseFloat(amount);
+    if (isNaN(payAmount) || payAmount <= 0) {
+      return c.json({ error: 'INVALID_AMOUNT', message: 'Amount must be greater than 0' }, 400);
+    }
+
+    const referenceId = generateReferenceId();
+
+    const momoResult = await createPaymentsV2(c.env, {
+      amount: payAmount,
+      currency,
+      customerReference: customer_reference,
+      serviceProviderUserName: service_provider_user_name || 'MOCREDIT',
+      externalTransactionId: external_transaction_id,
+      couponId: coupon_id,
+      productId: product_id,
+      productOfferingId: product_offering_id,
+      receiverMessage: receiver_message || 'MoMo v2 Payment',
+      senderNote: sender_note || 'MoMo v2 Payment',
+      maxNumberOfRetries: max_retries,
+      includeSenderCharges: include_sender_charges,
+      referenceId,
+    });
+
+    return c.json({
+      success: true,
+      message: `Payment v2.0 initiated for ${customer_reference}.`,
+      reference_id: referenceId,
+      external_transaction_id: momoResult.externalTransactionId,
+      status: momoResult.status || 'PENDING'
+    }, 200);
+  } catch (err) {
+    return errorResponse(c, err);
+  }
+}
+
+/**
+ * ── GET PAYMENT STATUS v2.0 ──
+ * GET /v1/momo/v2/payment/:referenceId
+ */
+export async function getPaymentV2Controller(c) {
+  try {
+    const referenceId = c.req.param('referenceId');
+    const result = await getPaymentV2Status(c.env, referenceId);
+    return c.json({ reference_id: referenceId, result });
+  } catch (err) {
+    return errorResponse(c, err);
+  }
+}
+

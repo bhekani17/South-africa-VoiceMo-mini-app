@@ -15,7 +15,7 @@ import { getLoanStatementHTML } from './controllers/documentController.js';
 import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 
-import { sendMoneyTransfer, requestPayment, getTransferStatus } from './controllers/transferController.js';
+import { sendMoneyTransfer, requestPayment, getTransferStatus, createPaymentV2Controller, getPaymentV2Controller } from './controllers/transferController.js';
 import { verifySessionToken, getBearerToken } from './lib/auth.js';
 
 const router = new Hono();
@@ -53,6 +53,8 @@ router.get('/v1/momo/balance', getMomoWalletBalance);
 router.post('/v1/momo/transfer', sendMoneyTransfer);
 router.post('/v1/momo/requesttopay', requestPayment);
 router.get('/v1/momo/transfers/:referenceId', getTransferStatus);
+router.post('/v1/momo/v2/payment', createPaymentV2Controller);
+router.get('/v1/momo/v2/payment/:referenceId', getPaymentV2Controller);
 
 // ── API Documentation (Swagger) ───────────────────────
 router.get('/docs', swaggerUI({ url: '/openapi.json' }));

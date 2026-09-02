@@ -6,7 +6,6 @@ import '../../widgets/clear_score_circle_hero.dart';
 import '../../widgets/ai_advisor_home_banner.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
 import '../../models/credit_purchase_model.dart';
-import '../advisor/ai_advisor_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onNavigateToTab;

@@ -238,6 +238,33 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<String?> register({
+    required String fullName,
+    required String saId,
+    required String phone,
+    required String pin,
+  }) async {
+    final normalizedPhone = phone.replaceAll(RegExp(r'\s+'), '');
+    final error = await momoSSOLogin(normalizedPhone);
+    if (error == null) {
+      _currentUser = UserProfile(
+        id: _currentUser.id,
+        fullName: fullName.isNotEmpty ? fullName : _currentUser.fullName,
+        phoneNumber: normalizedPhone,
+        saIdNumber: saId.isNotEmpty ? saId : _currentUser.saIdNumber,
+        email: _currentUser.email,
+        ficaTier: _currentUser.ficaTier,
+        baseCreditScore: _currentUser.baseCreditScore > 0 ? _currentUser.baseCreditScore : 500,
+        walletBalance: _currentUser.walletBalance,
+        memberSince: _currentUser.memberSince,
+        lastScoreUpdate: _currentUser.lastScoreUpdate,
+      );
+      notifyListeners();
+      return null;
+    }
+    return error;
+  }
+
   void logout() {
     _isAuthenticated = false;
     ApiClient.clearSessionToken();
