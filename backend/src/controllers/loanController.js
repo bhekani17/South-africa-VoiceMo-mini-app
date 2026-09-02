@@ -97,3 +97,25 @@ export async function getLoanDetail(c) {
     return errorResponse(c, err);
   }
 }
+
+export async function checkLoanPaymentStatus(c) {
+  try {
+    const referenceId = c.req.param('referenceId');
+    const { checkRequestToPayStatus } = await import('../services/momoApiClient.js');
+    const statusData = await checkRequestToPayStatus(c.env, referenceId);
+    return c.json({ referenceId, momo_status: statusData });
+  } catch (err) {
+    return errorResponse(c, err);
+  }
+}
+
+export async function getMomoWalletBalance(c) {
+  try {
+    const product = c.req.query('product') || 'collection';
+    const { getAccountBalance } = await import('../services/momoApiClient.js');
+    const balance = await getAccountBalance(c.env, product);
+    return c.json({ balance });
+  } catch (err) {
+    return errorResponse(c, err);
+  }
+}

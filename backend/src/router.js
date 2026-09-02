@@ -9,7 +9,7 @@ import { momoSSOLogin, syncMomoHistory, getUserSummary , deleteUser, login, regi
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
 import { getAiCoachFeedback } from './controllers/aiCoachController.js';
 import { getScore, getLoanEligibilityPreview } from './controllers/scoreController.js';
-import { applyForLoan, getLoanDetail, listUserLoans, repayLoan, rolloverLoan } from './controllers/loanController.js';
+import { applyForLoan, getLoanDetail, listUserLoans, repayLoan, rolloverLoan, checkLoanPaymentStatus, getMomoWalletBalance } from './controllers/loanController.js';
 import { triggerPenaltyJob, triggerScoreDecay, triggerAutoCollect, triggerHardshipCheck } from './controllers/systemJobsController.js';
 import { getLoanStatementHTML } from './controllers/documentController.js';
 import { submitDispute } from './controllers/supportController.js';
@@ -26,6 +26,7 @@ router.use('*', cors({
 // ── Health ──────────────────────────────────────────────
 router.get('/', c => c.json({ service: 'MoMo Credit Mini-App API', version: '2.0.0', status: 'ok' }));
 router.get('/health', c => c.json({ status: 'ok', timestamp: new Date().toISOString() }));
+router.get('/v1/momo/balance', getMomoWalletBalance);
 
 // ── API Documentation (Swagger) ───────────────────────
 router.get('/docs', swaggerUI({ url: '/openapi.json' }));
@@ -50,6 +51,7 @@ router.get('/v1/users/:userId/loan-eligibility-preview', getLoanEligibilityPrevi
 router.post('/v1/loans/apply',                 applyForLoan);
 router.get('/v1/loans/:loanId',                getLoanDetail);
 router.get('/v1/loans/:loanId/statement', getLoanStatementHTML);
+router.get('/v1/loans/status/:referenceId',   checkLoanPaymentStatus);
 router.get('/v1/users/:userId/loans',          listUserLoans);
 router.post('/v1/loans/:loanId/repay',         repayLoan);
 
