@@ -23,6 +23,7 @@ class CreditTier {
   final Color primaryColor;
   final Color badgeBg;
   final String loanAccessDescription;
+  final double minLoanLimit;
   final double maxLoanLimit;
   final double minInterestRate;
   final List<String> perks;
@@ -36,13 +37,36 @@ class CreditTier {
     required this.primaryColor,
     required this.badgeBg,
     required this.loanAccessDescription,
+    required this.minLoanLimit,
     required this.maxLoanLimit,
     required this.minInterestRate,
     required this.perks,
   });
 
   String get maxLoanLimitFormatted => 'R ${maxLoanLimit.toStringAsFixed(0)}';
+  String get minLoanLimitFormatted => 'R ${minLoanLimit.toStringAsFixed(0)}';
   String get fullTitle => '$tierLevel — $name';
+
+  /// Dynamically scales available credit amount inside this tier as score grows
+  double calculateDynamicCap(int score) {
+    if (maxLoanLimit <= 0) return 0;
+    final clamped = score.clamp(minScore, maxScore);
+    final range = (maxScore - minScore);
+    if (range <= 0) return maxLoanLimit;
+    final fraction = (clamped - minScore) / range;
+    final rawCap = minLoanLimit + (fraction * (maxLoanLimit - minLoanLimit));
+    
+    // Round to clean multiples (R10 for Tier 2, R50 for Tier 3, R100 for Tier 4)
+    if (maxLoanLimit <= 500) {
+      return (rawCap / 10).round() * 10.0;
+    } else if (maxLoanLimit <= 3000) {
+      return (rawCap / 50).round() * 50.0;
+    } else {
+      return (rawCap / 100).round() * 100.0;
+    }
+  }
+
+  String dynamicCapFormatted(int score) => 'R ${calculateDynamicCap(score).toStringAsFixed(0)}';
 
   static const CreditTier start = CreditTier(
     type: TierType.start,
@@ -50,9 +74,10 @@ class CreditTier {
     tierLevel: 'Tier 1',
     minScore: 0,
     maxScore: 399,
-    primaryColor: MoMoColors.bronze,
-    badgeBg: Color(0xFF451A03),
+    primaryColor: MoMoColors.tier1Start,
+    badgeBg: Color(0xFF003D3F),
     loanAccessDescription: 'Credit health assessment, score, recommendations & tier calculation',
+    minLoanLimit: 0,
     maxLoanLimit: 0,
     minInterestRate: 0.0,
     perks: [
@@ -68,9 +93,10 @@ class CreditTier {
     tierLevel: 'Tier 2',
     minScore: 400,
     maxScore: 599,
-    primaryColor: MoMoColors.silver,
-    badgeBg: Color(0xFF334155),
+    primaryColor: MoMoColors.tier2Grow,
+    badgeBg: Color(0xFF083344),
     loanAccessDescription: 'Airtime & Data advances with shared MoMo Collections repayment',
+    minLoanLimit: 50,
     maxLoanLimit: 500,
     minInterestRate: 0.0,
     perks: [
@@ -86,9 +112,10 @@ class CreditTier {
     tierLevel: 'Tier 3',
     minScore: 600,
     maxScore: 799,
-    primaryColor: MoMoColors.gold,
+    primaryColor: MoMoColors.tier3Thrive,
     badgeBg: Color(0xFF451A03),
     loanAccessDescription: 'MoMo Move transport advance & Emergency Finance via MoMo Disbursements',
+    minLoanLimit: 600,
     maxLoanLimit: 3000,
     minInterestRate: 0.0,
     perks: [
@@ -104,10 +131,11 @@ class CreditTier {
     tierLevel: 'Tier 4',
     minScore: 800,
     maxScore: 1000,
-    primaryColor: MoMoColors.platinum,
-    badgeBg: Color(0xFF083344),
+    primaryColor: MoMoColors.tier4Prime,
+    badgeBg: Color(0xFF2E1065),
     loanAccessDescription: 'Device Finance & Merchant Capital via MoMo Disbursements + Partner Offers',
-    maxLoanLimit: 10000,
+    minLoanLimit: 3500,
+    maxLoanLimit: 15000,
     minInterestRate: 0.0,
     perks: [
       'Device Finance (Smartphones & Laptops paid to supplier)',
