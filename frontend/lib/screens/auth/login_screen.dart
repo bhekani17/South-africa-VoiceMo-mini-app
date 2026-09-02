@@ -35,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     final appState = AppScope.of(context);
-    final success = appState.login(_phoneController.text, _pinController.text);
+    final success = await appState.login(_phoneController.text, _pinController.text);
 
     if (success) {
       Navigator.of(context).popUntil((route) => route.isFirst);

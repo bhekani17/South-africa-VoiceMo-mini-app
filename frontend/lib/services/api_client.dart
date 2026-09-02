@@ -58,4 +58,13 @@ class ApiClient {
     if (response.statusCode == 200) return jsonDecode(response.body);
     throw Exception('Failed to fetch loans');
   }
+
+  static Future<Map<String, dynamic>> getAiCoachAdvice(String userId, String message) async {
+    if (userId.isEmpty) throw Exception('No user ID');
+    final uri = Uri.parse('$baseUrl/v1/users/$userId/ai-coach')
+        .replace(queryParameters: {'q': message});
+    final response = await http.get(uri);
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('AI coach failed: ${response.statusCode}');
+  }
 }

@@ -1,5 +1,6 @@
 import { getUserById } from '../models/userModel.js';
-import { countUserTransactions } from '../models/transactionEventModel.js';
+import { getUserFeatures } from '../models/userFeatureModel.js';
+import { getLatestScore } from '../models/userScoreModel.js';
 import { getUserLoans } from '../models/loanModel.js';
 import { errorResponse, NotFoundError } from '../lib/errors.js';
 import { GoogleGenAI } from '@google/genai';
@@ -7,64 +8,97 @@ import { GoogleGenAI } from '@google/genai';
 export async function getAiCoachFeedback(c) {
   try {
     const userId = c.req.param('userId');
+    const userQuery = c.req.query('q') || null;
+
     const user = await getUserById(c.env.DB, userId);
     if (!user) throw new NotFoundError('User');
 
-    const txnCount = await countUserTransactions(c.env.DB, userId);
-    const loans = await getUserLoans(c.env.DB, userId);
-    
-    // Calculate balances
-    const activeLoan = loans.find(l => l.status === 'active' || l.status === 'overdue');
-    let financialContext = `User is on KYC tier: ${user.kyc_tier}. They have made ${txnCount} transactions. `;
-    
-    if (activeLoan) {
-      financialContext += `They currently have an active loan of R${activeLoan.amount}. Outstanding balance is R${activeLoan.total_due}. Status is ${activeLoan.status}. `;
-    } else {
-      financialContext += `They currently have NO active loans. `;
-    }
+    const [features, scoreRecord, loans] = await Promise.all([
+      getUserFeatures(c.env.DB, userId),
+      getLatestScore(c.env.DB, userId),
+      getUserLoans(c.env.DB, userId),
+    ]);
 
-    // Initialize Gemini AI
+    const activeLoan = loans.find(l => ['disbursed', 'repaying', 'overdue'].includes(l.status));
+    const score = scoreRecord?.score ?? 0;
+    const tier = scoreRecord?.tier ?? 'bronze';
+
+    const financialContext = [
+      `KYC tier: ${user.kyc_tier}`,
+      `Credit score: ${score}/1000 (${tier} tier)`,
+      `Avg monthly inflow: R${features?.avg_monthly_inflow?.toFixed(2) ?? '0.00'}`,
+      `Repayment rate: ${((features?.repayment_success_rate ?? 1) * 100).toFixed(0)}%`,
+      `Bill payment rate: ${((features?.bill_payment_ontime_rate ?? 0.5) * 100).toFixed(0)}%`,
+      `Account age: ${features?.account_age_days ?? 0} days`,
+      activeLoan
+        ? `Active loan: R${activeLoan.principal} (outstanding R${activeLoan.outstanding_balance ?? activeLoan.total_due}, status: ${activeLoan.status})`
+        : 'No active loans',
+    ].join('. ');
+
+    const question = userQuery
+      || `Give me 3 personalised tips to raise my MoMo Credit Score from ${score} to the next tier.`;
+
     if (!c.env.GEMINI_API_KEY) {
       return c.json({
-        coach_message: "Keep using the MoMo app to build your score! (Set GEMINI_API_KEY in env for AI coaching)",
-        level_up_tips: ["Make a R10 deposit", "Pay your next loan on time"]
+        user_id: userId,
+        score,
+        tier,
+        advice: buildFallbackAdvice(score, tier, question),
+        credit_impact_tag: 'Credit Insight',
+        source: 'local',
       });
     }
 
     const ai = new GoogleGenAI({ apiKey: c.env.GEMINI_API_KEY });
-    
-    const prompt = `
-    You are a friendly, highly encouraging financial coach for an 18-year-old minimum wage earner in South Africa who just finished high school.
-    Our app is a gamified credit builder. 
-    Here is their current data: ${financialContext}
-    
-    Your goal is to give them personalized feedback. Speak to them like an older sibling who wants them to succeed, not a bank. Use emojis.
-    Keep it very brief (under 50 words). 
-    Suggest exactly what they need to do to "Level Up" their credit score (e.g., "You just need 2 more transactions this week to hit Level 2!").
-    
-    Return the response strictly as a JSON object with this format:
-    {
-      "coach_message": "The personalized encouraging message",
-      "level_up_tips": ["Tip 1", "Tip 2"]
+
+    const systemPrompt = `You are MoMo AI Financial Advisor — a personalized credit coach for South African MoMo mobile money users.
+You help users improve their MoMo Credit Score (0–1000), understand their tier (Bronze/Silver/Gold/Platinum), and make smart financial decisions.
+South African context: Spaza shops, stokvels, Eskom prepaid electricity, RSA Retail Savings Bonds, Satrix Top 40 ETF, SARS tax compliance.
+
+User profile: ${financialContext}
+
+Give specific, actionable advice in 2–3 short paragraphs. Be encouraging and practical. Do not use generic advice.
+Return JSON: { "advice": "string", "credit_impact_tag": "string (e.g. 'Score Booster', 'Debt Alert', 'Savings Tip')", "level_up_tips": ["Tip 1", "Tip 2", "Tip 3"] }`;
+
+    let aiFeedback;
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.0-flash',
+        contents: `${systemPrompt}\n\nUser question: ${question}`,
+        config: { responseMimeType: 'application/json' },
+      });
+      aiFeedback = JSON.parse(response.text);
+    } catch (geminiErr) {
+      console.error('[aiCoach] Gemini error:', geminiErr.message);
+      aiFeedback = {
+        advice: buildFallbackAdvice(score, tier, question),
+        credit_impact_tag: 'Credit Insight',
+        level_up_tips: [],
+      };
     }
-    `;
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-      }
-    });
-
-    const aiFeedback = JSON.parse(response.text);
 
     return c.json({
       user_id: userId,
-      ai_coach: aiFeedback
+      score,
+      tier,
+      advice: aiFeedback.advice,
+      credit_impact_tag: aiFeedback.credit_impact_tag,
+      level_up_tips: aiFeedback.level_up_tips || [],
+      source: 'gemini',
     });
-
   } catch (err) {
     return errorResponse(c, err);
   }
+}
+
+function buildFallbackAdvice(score, tier, query) {
+  const q = (query || '').toLowerCase();
+  if (q.includes('spaza') || q.includes('kasi') || q.includes('informal')) {
+    return `Your Spaza and informal merchant payments are a unique MoMo Credit advantage. Traditional banks ignore informal economy transactions — MoMo Credit rewards consistent payments at local businesses with up to +15 stability score points per month. Keep shopping local and paying via MoMo.`;
+  }
+  if (q.includes('invest') || q.includes('bond') || q.includes('stokvel')) {
+    return `Top South African investments to start today: RSA Retail Savings Bonds at 9.75% p.a. are Treasury-guaranteed (minimum R500). The Satrix Top 40 ETF gives JSE equity exposure from R100. Each also boosts your Credit Stability factor immediately.`;
+  }
+  const pointsNeeded = Math.max(0, (tier === 'bronze' ? 400 : tier === 'silver' ? 600 : tier === 'gold' ? 800 : 1000) - score);
+  return `Your ${tier} score of ${score}/1000 is your financial identity on MoMo. Top actions: complete KYC verification (+20 pts instantly), maintain daily wallet activity, pay bills via MoMo, and repay active loans on time (+35 pts each). You need ${pointsNeeded} more points to reach the next tier.`;
 }

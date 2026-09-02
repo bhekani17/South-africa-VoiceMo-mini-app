@@ -1,23 +1,17 @@
 import { evaluateLoanApplication } from '../services/decisionEngine.js';
 import { getLoan, getUserLoans, getLoanRepayments, createRepaymentRecord } from '../models/loanModel.js';
 import { getUserById } from '../models/userModel.js';
-import { requestToPay, disburseLoan } from '../services/momoApiClient.js';
+import { requestToPay } from '../services/momoApiClient.js';
 import { errorResponse, NotFoundError } from '../lib/errors.js';
 
 export async function applyForLoan(c) {
   try {
     const body = await c.req.json();
     const { user_id, amount } = body;
-    
-    // Evaluate via Decision Engine
+    if (!user_id || !amount) return c.json({ error: 'MISSING_FIELDS', message: 'user_id and amount required' }, 400);
+
+    // decisionEngine handles eligibility, creates the loan record, disburses via MoMo, and marks it disbursed
     const result = await evaluateLoanApplication(c.env.DB, c.env, user_id, parseFloat(amount));
-    
-    // If approved, trigger MoMo disbursement instantly
-    if (result.approved) {
-      const user = await getUserById(c.env.DB, user_id);
-      await disburseLoan(c.env, user.momo_user_id, amount, result.loan.id);
-    }
-    
     return c.json(result, 201);
   } catch (err) {
     return errorResponse(c, err);

@@ -56,7 +56,7 @@ export async function getLoanStatementHTML(c) {
         <div style="margin-top: 30px;">
           <h3>Financial Ledger</h3>
           <p><strong>Principal Disbursed:</strong> R${loan.principal.toFixed(2)}</p>
-          <p><strong>Fees & Interest:</strong> R${(loan.interest_accrued + loan.penalty_fees).toFixed(2)}</p>
+          <p><strong>Fees & Interest:</strong> R${((loan.total_due - loan.principal) + (loan.penalty_fees || 0)).toFixed(2)}</p>
           <p><strong>Amount Settled:</strong> R${(loan.amount_settled || 0).toFixed(2)}</p>
           <h3 style="color: ${isSettled ? '#4CAF50' : '#D32F2F'}">Current Outstanding Balance: R${loan.outstanding_balance.toFixed(2)}</h3>
           

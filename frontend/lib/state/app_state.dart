@@ -63,6 +63,12 @@ class AppState extends ChangeNotifier {
   // Wallet Transactions
   final List<WalletTransaction> _transactions = [];
 
+  // AI Coach Chat
+  final List<AiAdvisorChatTurn> _aiChatHistory = [];
+
+  // Local Investments
+  final List<UserInvestmentHolding> _investments = [];
+
   // Factors and History
   late List<ScoreFactor> _factors;
   late List<ScoreHistoryPoint> _history;
@@ -152,6 +158,19 @@ class AppState extends ChangeNotifier {
     }
     return boost;
   }
+
+  // AI Chat
+  List<AiAdvisorChatTurn> get aiChatHistory => List.unmodifiable(_aiChatHistory);
+
+  // Investments
+  List<UserInvestmentHolding> get investments => List.unmodifiable(_investments);
+  double get totalInvestedPortfolioValue => _investments.fold(0.0, (sum, h) => sum + h.currentValue);
+  double get totalInvestmentEarnings => _investments.fold(0.0, (sum, h) => sum + h.earningsToDate);
+
+  // Spending intelligence
+  List<SpendingCategory> get spendingCategories => _buildSpendingCategories();
+  List<InformalMerchantRecord> get informalMerchants => _buildInformalMerchants();
+  int get totalInformalMerchantScoreBonus => _buildInformalMerchants().fold(0, (sum, m) => sum + m.scorePointsEarned);
 
   // Authentication Methods
     Future<bool> login(String phone, String pin) async {
@@ -696,6 +715,267 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Default Mock Datasets
-            }
+  // ── AI Coach ───────────────────────────────────────────
+
+  Future<void> sendAiAdvisorPrompt(String query) async {
+    _aiChatHistory.add(AiAdvisorChatTurn(
+      id: 'user_${DateTime.now().millisecondsSinceEpoch}',
+      text: query,
+      isFromAi: false,
+      timestamp: DateTime.now(),
+    ));
+    notifyListeners();
+
+    try {
+      final response = await ApiClient.getAiCoachAdvice(_currentUser.id, query);
+      final advice = response['advice']?.toString() ?? _generateLocalResponse(query);
+      _aiChatHistory.add(AiAdvisorChatTurn(
+        id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
+        text: advice,
+        isFromAi: true,
+        timestamp: DateTime.now(),
+        creditImpactTag: response['credit_impact_tag']?.toString(),
+      ));
+    } catch (_) {
+      _aiChatHistory.add(AiAdvisorChatTurn(
+        id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
+        text: _generateLocalResponse(query),
+        isFromAi: true,
+        timestamp: DateTime.now(),
+        creditImpactTag: 'AI Insight',
+      ));
+    }
+    notifyListeners();
+  }
+
+  String _generateLocalResponse(String query) {
+    final q = query.toLowerCase();
+    if (q.contains('spaza') || q.contains('kasi') || q.contains('informal')) {
+      return 'Your Spaza and informal merchant payments are a unique MoMo Credit strength. Every consistent payment at local businesses builds your transaction frequency score. MoMo rewards the informal economy — traditional banks ignore it, we count it!';
+    }
+    if (q.contains('invest') || q.contains('bond') || q.contains('stokvel')) {
+      return 'Top SA investments today: RSA Retail Bonds at 9.75% p.a. (Treasury-backed, from R500), MoMo Digital Stokvel at 8.8% compounded, Satrix Top 40 ETF from R100. Each also boosts your Credit Stability score by +15–35 points instantly.';
+    }
+    if (q.contains('platinum') || q.contains('850') || q.contains('score')) {
+      final needed = (800 - calculatedScore).clamp(0, 1000);
+      return 'To reach Platinum tier: 1) Complete KYC verification (+20 pts), 2) Repay active loans on time (+35 pts each), 3) Keep wallet active daily, 4) Pay bills via MoMo monthly. You need $needed more points — achievable in 60–90 days of consistent activity.';
+    }
+    if (q.contains('spend') || q.contains('budget') || q.contains('breakdown')) {
+      return 'Your top spending this month: Utilities & Bills, Spaza & Informal Merchants, Groceries. Your Spaza payments earn unique credit points. Utilities paid via MoMo are the highest-weighted regular credit signal at 10% of your total score.';
+    }
+    return 'As your MoMo AI Financial Advisor, I can help you grow your credit score, find the best South African investments, and understand your spending patterns. Try asking me about Spaza spending, RSA Retail Bonds, or your path to Platinum tier.';
+  }
+
+  // ── Investments ─────────────────────────────────────────
+
+  bool investInProduct(LocalInvestmentProduct product, double amount) {
+    if (_currentUser.walletBalance < amount) return false;
+
+    _currentUser.walletBalance -= amount;
+    _currentUser.baseCreditScore = (_currentUser.baseCreditScore + product.scoreBoostPoints).clamp(0, 1000);
+
+    final existingIndex = _investments.indexWhere((h) => h.product.id == product.id);
+    if (existingIndex >= 0) {
+      final h = _investments[existingIndex];
+      _investments[existingIndex] = UserInvestmentHolding(
+        id: h.id,
+        product: product,
+        investedAmount: h.investedAmount + amount,
+        currentValue: h.currentValue + amount,
+        earningsToDate: h.earningsToDate,
+        investedDate: h.investedDate,
+      );
+    } else {
+      _investments.add(UserInvestmentHolding(
+        id: 'inv_${DateTime.now().millisecondsSinceEpoch}',
+        product: product,
+        investedAmount: amount,
+        currentValue: amount,
+        earningsToDate: 0.0,
+        investedDate: DateTime.now(),
+      ));
+    }
+
+    _transactions.insert(0, WalletTransaction(
+      id: 'tx_inv_${DateTime.now().millisecondsSinceEpoch}',
+      title: 'Invested in ${product.title}',
+      subtitle: '+${product.scoreBoostPoints} credit pts earned',
+      amount: amount,
+      isPositive: false,
+      icon: Icons.trending_up_rounded,
+      timestamp: DateTime.now(),
+    ));
+
+    _history.insert(0, ScoreHistoryPoint(
+      date: DateTime.now(),
+      score: calculatedScore,
+      delta: product.scoreBoostPoints,
+      note: 'Invested in ${product.title}',
+      triggerEvent: 'Investment Deposit',
+    ));
+
+    notifyListeners();
+    return true;
+  }
+
+  // ── Spending Intelligence ────────────────────────────────
+
+  List<SpendingCategory> _buildSpendingCategories() {
+    final billTotal = _paidBills.fold(0.0, (sum, b) => sum + b.amount);
+    final spazaTotal = _creditPurchases
+        .where((p) => p.category == CreditPurchaseCategory.spazaInformal)
+        .fold(0.0, (sum, p) => sum + p.purchaseAmount);
+    final groceriesTotal = _creditPurchases
+        .where((p) => p.category == CreditPurchaseCategory.groceriesRetail)
+        .fold(0.0, (sum, p) => sum + p.purchaseAmount);
+
+    final baseUtilities = billTotal > 0 ? billTotal : 1240.0;
+    final baseSpaza = spazaTotal > 0 ? spazaTotal : 920.0;
+    final baseGroceries = groceriesTotal > 0 ? groceriesTotal : 890.0;
+    const baseTransport = 340.0;
+    const baseAirtime = 280.0;
+    const baseDiscretionary = 180.0;
+    final total = baseUtilities + baseSpaza + baseGroceries + baseTransport + baseAirtime + baseDiscretionary;
+
+    double pct(double v) => double.parse(((v / total) * 100).toStringAsFixed(1));
+
+    return [
+      SpendingCategory(
+        type: SpendingCategoryType.utilities,
+        title: 'Utilities & Bills',
+        amount: baseUtilities,
+        percentage: pct(baseUtilities),
+        transactionCount: _paidBills.length + 8,
+        icon: Icons.electrical_services_rounded,
+        color: const Color(0xFF3B82F6),
+        creditSignalBenefit: 'Consistent bill payments account for 10% of your credit score.',
+      ),
+      SpendingCategory(
+        type: SpendingCategoryType.informalSpaza,
+        title: 'Spaza & Informal Merchants',
+        amount: baseSpaza,
+        percentage: pct(baseSpaza),
+        transactionCount: 14,
+        icon: Icons.storefront_rounded,
+        color: const Color(0xFFF97316),
+        isInformalOrSmallBiz: true,
+        creditSignalBenefit: 'Unique to MoMo: informal merchant payments boost your stability score.',
+      ),
+      SpendingCategory(
+        type: SpendingCategoryType.groceries,
+        title: 'Groceries & Food',
+        amount: baseGroceries,
+        percentage: pct(baseGroceries),
+        transactionCount: 12,
+        icon: Icons.shopping_cart_rounded,
+        color: const Color(0xFF10B981),
+        creditSignalBenefit: 'Regular grocery spending confirms consistent wallet usage.',
+      ),
+      SpendingCategory(
+        type: SpendingCategoryType.transport,
+        title: 'Transport & Combi',
+        amount: baseTransport,
+        percentage: pct(baseTransport),
+        transactionCount: 8,
+        icon: Icons.directions_bus_rounded,
+        color: const Color(0xFFA78BFA),
+        creditSignalBenefit: 'Transit payments confirm community activity and location signals.',
+      ),
+      SpendingCategory(
+        type: SpendingCategoryType.airtimeData,
+        title: 'Airtime & Data',
+        amount: baseAirtime,
+        percentage: pct(baseAirtime),
+        transactionCount: 6,
+        icon: Icons.wifi_rounded,
+        color: const Color(0xFF06B6D4),
+        creditSignalBenefit: 'MoMo airtime purchases are a top-weighted regular credit signal.',
+      ),
+      SpendingCategory(
+        type: SpendingCategoryType.discretionary,
+        title: 'Entertainment & Other',
+        amount: baseDiscretionary,
+        percentage: pct(baseDiscretionary),
+        transactionCount: 4,
+        icon: Icons.sports_soccer_rounded,
+        color: const Color(0xFFEC4899),
+        creditSignalBenefit: 'Moderate discretionary spend shows balanced financial management.',
+      ),
+    ];
+  }
+
+  List<InformalMerchantRecord> _buildInformalMerchants() {
+    final spazaPurchases = _creditPurchases
+        .where((p) => p.category == CreditPurchaseCategory.spazaInformal)
+        .toList();
+
+    final List<InformalMerchantRecord> fromPurchases = spazaPurchases.map((p) {
+      return InformalMerchantRecord(
+        merchantName: p.merchantOrItemName,
+        category: 'Spaza & Kasi',
+        location: 'South Africa',
+        totalSpent: p.purchaseAmount,
+        visitCount: 1,
+        scorePointsEarned: p.scorePointsEarned,
+        lastVisit: p.purchaseDate,
+        icon: Icons.storefront_rounded,
+      );
+    }).toList();
+
+    final defaults = [
+      InformalMerchantRecord(
+        merchantName: "Mama Thandi's Spaza",
+        category: 'Spaza Shop',
+        location: 'Soweto, Johannesburg',
+        totalSpent: 340.00,
+        visitCount: 8,
+        scorePointsEarned: 12,
+        lastVisit: DateTime.now().subtract(const Duration(days: 2)),
+        icon: Icons.storefront_rounded,
+      ),
+      InformalMerchantRecord(
+        merchantName: 'Kasi Chicken & Chips',
+        category: 'Township Fast Food',
+        location: 'Katlehong, East Rand',
+        totalSpent: 210.00,
+        visitCount: 5,
+        scorePointsEarned: 8,
+        lastVisit: DateTime.now().subtract(const Duration(days: 5)),
+        icon: Icons.restaurant_rounded,
+      ),
+      InformalMerchantRecord(
+        merchantName: 'Bra Sipho Hardware',
+        category: 'Township Hardware',
+        location: 'Tembisa, Ekurhuleni',
+        totalSpent: 185.00,
+        visitCount: 3,
+        scorePointsEarned: 6,
+        lastVisit: DateTime.now().subtract(const Duration(days: 12)),
+        icon: Icons.hardware_rounded,
+      ),
+      InformalMerchantRecord(
+        merchantName: "Dudu's Salon & Hair",
+        category: 'Personal Care',
+        location: 'Diepsloot, Pretoria',
+        totalSpent: 125.00,
+        visitCount: 2,
+        scorePointsEarned: 5,
+        lastVisit: DateTime.now().subtract(const Duration(days: 18)),
+        icon: Icons.content_cut_rounded,
+      ),
+      InformalMerchantRecord(
+        merchantName: 'Township SME Bakery',
+        category: 'Kasi Bakery',
+        location: 'Gugulethu, Cape Town',
+        totalSpent: 60.00,
+        visitCount: 4,
+        scorePointsEarned: 5,
+        lastVisit: DateTime.now().subtract(const Duration(days: 7)),
+        icon: Icons.bakery_dining_rounded,
+      ),
+    ];
+
+    return fromPurchases.isNotEmpty ? [...fromPurchases, ...defaults] : defaults;
+  }
+}
 

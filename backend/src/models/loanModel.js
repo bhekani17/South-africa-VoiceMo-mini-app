@@ -21,7 +21,13 @@ export async function createLoanRecord(db, userId, tier, principal, interestRate
 export async function markLoanDisbursed(db, loanId, disbursedRef) {
   return db
     .prepare(
-      `UPDATE loans SET status = 'disbursed', disbursed_ref = ?, updated_at = datetime('now') WHERE id = ?`
+      `UPDATE loans
+         SET status = 'disbursed',
+             disbursed_ref = ?,
+             outstanding_balance = total_due,
+             disbursed_at = datetime('now'),
+             updated_at = datetime('now')
+       WHERE id = ?`
     )
     .bind(disbursedRef, loanId)
     .run();

@@ -1,6 +1,5 @@
 import { errorResponse } from '../lib/errors.js';
 
-
 export async function submitDispute(c) {
   try {
     const userId = c.req.param('userId');
@@ -15,18 +14,17 @@ export async function submitDispute(c) {
     const now = new Date().toISOString();
 
     await c.env.DB.prepare(
-      'INSERT INTO disputes (id, user_id, loan_id, reason, description, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).bind(disputeId, userId, loan_id, reason, description || '', now).run();
+      'INSERT INTO disputes (id, user_id, loan_id, reason, description, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(disputeId, userId, loan_id, reason, description || '', 'open', now).run();
 
-    // Freeze penalty fees automatically if a payment dispute is opened
-    if (reason === 'payment_not_reflected') {
-       await c.env.DB.prepare('UPDATE loans SET status = "in_dispute" WHERE id = ?').bind(loan_id).run();
+    if (reason.toLowerCase().includes('payment')) {
+      await c.env.DB.prepare('UPDATE loans SET status = "in_dispute" WHERE id = ?').bind(loan_id).run();
     }
 
-    return c.json({ 
-      message: 'Dispute ticket submitted successfully. Our team will review this shortly.',
+    return c.json({
+      message: 'Dispute submitted. Our team will review within 2 business days.',
       dispute_id: disputeId,
-      status: 'open'
+      status: 'open',
     }, 201);
   } catch (err) {
     return errorResponse(c, err);
