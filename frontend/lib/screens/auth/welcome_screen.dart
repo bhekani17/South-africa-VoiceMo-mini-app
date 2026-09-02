@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/momo_theme.dart';
 import 'login_screen.dart';
-import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -131,32 +130,6 @@ class WelcomeScreen extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: MoMoColors.textPrimary,
-                    side: const BorderSide(color: MoMoColors.borderSubtle, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Create New Account',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

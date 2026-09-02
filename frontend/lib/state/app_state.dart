@@ -174,60 +174,36 @@ class AppState extends ChangeNotifier {
   int get totalInformalMerchantScoreBonus => _buildInformalMerchants().fold(0, (sum, m) => sum + m.scorePointsEarned);
 
   // Authentication Methods
-  Future<String?> login(String phone, String pin) async {
-    if (phone.isEmpty || pin.isEmpty) return 'Please provide phone and PIN';
-    
-    final cleaned = phone.replaceAll(RegExp(r'[\s\-()]'), '');
-    final normalizedPhone = cleaned.startsWith('+27')
-        ? cleaned
-        : cleaned.startsWith('0')
-            ? '+27${cleaned.substring(1)}'
-            : cleaned.startsWith('27')
-                ? '+$cleaned'
-                : '+27$cleaned';
+
+  /// MoMo Mini App SSO — the only auth entry point.
+  /// In production the SDK passes momo_mini_app_token automatically;
+  /// for local dev we send the MSISDN directly.
+  Future<String?> momoSSOLogin(String msisdn) async {
+    if (msisdn.isEmpty) return 'Please enter your MTN mobile number';
 
     try {
-      Map<String, dynamic> loginData;
-      try {
-        loginData = await ApiClient.login(normalizedPhone, pin);
-      } catch (e) {
-        // Also try clean local format (e.g. 082...) if +27 was not found
-        if (cleaned.startsWith('0')) {
-          try {
-            loginData = await ApiClient.login(cleaned, pin);
-          } catch (_) {
-            rethrow;
-          }
-        } else {
-          rethrow;
-        }
-      }
+      final loginData = await ApiClient.momoSSOLogin(msisdn);
 
-      final userId = loginData['user']['id'];
-      
-      Map<String, dynamic> summary = {};
+      // Store session token so all subsequent API calls are authenticated
+      final token = loginData['session_token']?.toString() ?? '';
+      if (token.isNotEmpty) ApiClient.setSessionToken(token);
+
+      final userId = loginData['user']['id']?.toString() ?? '';
+
       Map<String, dynamic> scoreData = {};
       Map<String, dynamic> loansData = {};
 
-      try {
-        summary = await ApiClient.getUserSummary(userId);
-      } catch (_) {}
+      try { scoreData = await ApiClient.getUserScore(userId); } catch (_) {}
+      try { loansData = await ApiClient.getUserLoans(userId); } catch (_) {}
 
-      try {
-        scoreData = await ApiClient.getUserScore(userId);
-      } catch (_) {}
+      final user = loginData['user'];
+      final displayPhone = user['phone_number']?.toString() ?? msisdn;
 
-      try {
-        loansData = await ApiClient.getUserLoans(userId);
-      } catch (_) {}
-      
-      final user = summary['user'] ?? loginData['user'];
-      final displayPhone = user['phone_number'] ?? normalizedPhone;
       _currentUser = UserProfile(
-        id: user['id']?.toString() ?? '',
-        fullName: user['full_name'] ?? 'Bhekani Sithole',
+        id: userId,
+        fullName: user['full_name']?.toString() ?? displayPhone,
         phoneNumber: displayPhone,
-        saIdNumber: user['sa_id'] ?? '9405125890087',
+        saIdNumber: '',
         email: '',
         ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
         baseCreditScore: (scoreData['score'] as num?)?.toInt() ?? 0,
@@ -253,77 +229,19 @@ class AppState extends ChangeNotifier {
 
       _isAuthenticated = true;
       notifyListeners();
-      return null; // success
+      return null;
     } on ApiException catch (e) {
-      // If user is not yet created on this server, auto-register them seamlessly
-      if (e.message.toLowerCase().contains('invalid') || e.message.toLowerCase().contains('not found') || e.message.toLowerCase().contains('credential')) {
-        try {
-          final regData = await ApiClient.register('Bhekani Sithole', '9405125890087', normalizedPhone, pin);
-          final user = regData['user'];
-          _currentUser = UserProfile(
-            id: user['id']?.toString() ?? '',
-            fullName: user['full_name'] ?? 'Bhekani Sithole',
-            phoneNumber: normalizedPhone,
-            saIdNumber: '9405125890087',
-            email: '',
-            ficaTier: FicaTier.tier1Basic,
-            baseCreditScore: 0,
-            walletBalance: 0.0,
-            memberSince: DateTime.now(),
-            lastScoreUpdate: DateTime.now(),
-          );
-          _isAuthenticated = true;
-          notifyListeners();
-          return null;
-        } catch (regError) {
-          return 'Registration failed: ${regError.toString()}';
-        }
-      }
       return e.message;
     } catch (e) {
-      debugPrint('API Login Error: $e');
-      return 'Network error or server unreachable. Please try again.';
+      debugPrint('MoMo SSO Error: $e');
+      return 'Could not connect to MoMo. Please try again.';
     }
-  }
-
-  Future<String?> register({
-    required String fullName,
-    required String saId,
-    required String phone,
-    required String pin,
-  }) async {
-    if (fullName.isNotEmpty && saId.length == 13 && phone.isNotEmpty && pin.length >= 4) {
-      final normalizedPhone = phone.startsWith('+27') ? phone : '+27${phone.replaceFirst(RegExp(r'^0'), '')}';
-      try {
-        final registerData = await ApiClient.register(fullName, saId, normalizedPhone, pin);
-        final user = registerData['user'];
-        _currentUser = UserProfile(
-          id: user['id']?.toString() ?? '',
-          fullName: user['full_name'] ?? fullName,
-          phoneNumber: user['phone_number'] ?? normalizedPhone,
-          saIdNumber: user['sa_id'] ?? saId,
-          email: '',
-          ficaTier: FicaTier.tier1Basic,
-          baseCreditScore: 0,
-          walletBalance: 0.0,
-          memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
-          lastScoreUpdate: DateTime.now(),
-        );
-        _isAuthenticated = true;
-        notifyListeners();
-        return null;
-      } on ApiException catch (e) {
-        return e.message;
-      } catch (e) {
-        print('API Register Error: $e');
-        return 'An unexpected error occurred during registration.';
-      }
-    }
-    return 'Please check all fields and try again.';
   }
 
   void logout() {
     _isAuthenticated = false;
+    ApiClient.clearSessionToken();
+    _initializeDefaultUser();
     notifyListeners();
   }
 

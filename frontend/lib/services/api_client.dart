@@ -1,140 +1,167 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/api_exception.dart';
+import 'api_logger.dart';
 
 class ApiClient {
-  static const String baseUrl = 'https://momo-credit.pasekamabitsela22.workers.dev';
+  static const String baseUrl = 'http://localhost:8787';
 
-  static Future<Map<String, dynamic>> login(String phone, String pin) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone_number': phone, 'pin': pin}),
-    );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
+  static String? _sessionToken;
+
+  static void setSessionToken(String token) {
+    _sessionToken = token;
+  }
+
+  static void clearSessionToken() {
+    _sessionToken = null;
+  }
+
+  static Map<String, String> get _authHeaders => {
+    'Content-Type': 'application/json',
+    if (_sessionToken != null) 'Authorization': 'Bearer $_sessionToken',
+  };
+
+  static Future<Map<String, dynamic>> _handleResponse(
+    http.Response response,
+    ApiLogEntry entry,
+    int startTime,
+  ) async {
+    final duration = DateTime.now().millisecondsSinceEpoch - startTime;
+    Map<String, dynamic>? responseBody;
     try {
-      final errorData = jsonDecode(response.body);
+      responseBody = jsonDecode(response.body);
+    } catch (_) {}
+
+    ApiLogger.instance.completeRequest(
+      entry,
+      response.statusCode,
+      responseBody,
+      duration,
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return responseBody ?? {};
+    }
+    
+    try {
+      final errorData = responseBody ?? {};
       throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
     } catch (e) {
-      if (e is ApiException) throw e;
+      if (e is ApiException) rethrow;
       throw ApiException('Network error or invalid response');
     }
   }
 
-  static Future<Map<String, dynamic>> register(String fullName, String saId, String phone, String pin) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/auth/register'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'full_name': fullName,
-        'sa_id': saId,
-        'phone_number': phone,
-        'pin': pin
-      }),
+  static Future<Map<String, dynamic>> _get(
+    String path, {
+    String? label,
+    bool isMomoApi = false,
+  }) async {
+    final url = '$baseUrl$path';
+    final startTime = DateTime.now().millisecondsSinceEpoch;
+    final entry = ApiLogger.instance.startRequest(
+      'GET',
+      url,
+      label: label,
+      isMomoApi: isMomoApi,
     );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
+    
     try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
+      final response = await http.get(Uri.parse(url), headers: _authHeaders);
+      return await _handleResponse(response, entry, startTime);
     } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
+      ApiLogger.instance.completeRequest(
+        entry,
+        0,
+        {'error': e.toString()},
+        DateTime.now().millisecondsSinceEpoch - startTime,
+      );
+      rethrow;
     }
   }
 
-  static Future<Map<String, dynamic>> getAiAdvice(String userId) async {
-    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/ai-coach'));
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
+  static Future<Map<String, dynamic>> _post(
+    String path, {
+    Map<String, dynamic>? body,
+    String? label,
+    bool isMomoApi = false,
+  }) async {
+    final url = '$baseUrl$path';
+    final startTime = DateTime.now().millisecondsSinceEpoch;
+    final entry = ApiLogger.instance.startRequest(
+      'POST',
+      url,
+      body: body,
+      label: label,
+      isMomoApi: isMomoApi,
+    );
+    
     try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
+      final response = await http.post(
+        Uri.parse(url),
+        headers: _authHeaders,
+        body: body != null ? jsonEncode(body) : null,
+      );
+      return await _handleResponse(response, entry, startTime);
     } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
+      ApiLogger.instance.completeRequest(
+        entry,
+        0,
+        {'error': e.toString()},
+        DateTime.now().millisecondsSinceEpoch - startTime,
+      );
+      rethrow;
     }
   }
 
-  static Future<Map<String, dynamic>> applyLoan(String userId, double amount) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/loans/apply'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'user_id': userId, 'amount': amount}),
+  static Future<Map<String, dynamic>> momoSSOLogin(String msisdn) async {
+    return _post(
+      '/v1/auth/momo-sso',
+      body: {'msisdn': msisdn},
+      label: 'MoMo SSO Login',
+      isMomoApi: true,
     );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
-  }
-
-  static Future<Map<String, dynamic>> repayLoan(String loanId, double amount) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/loans/$loanId/repay'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'amount': amount}),
-    );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
   }
 
   static Future<Map<String, dynamic>> getUserSummary(String userId) async {
-    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/summary'));
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
+    return _get('/v1/users/$userId/summary', label: 'Get User Summary');
   }
 
   static Future<Map<String, dynamic>> getUserScore(String userId) async {
-    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/score'));
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
+    return _get('/v1/users/$userId/score', label: 'Get Credit Score');
   }
 
   static Future<Map<String, dynamic>> getUserLoans(String userId) async {
-    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/loans'));
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
+    return _get('/v1/users/$userId/loans', label: 'Get User Loans');
+  }
+
+  static Future<Map<String, dynamic>> applyLoan(String userId, double amount) async {
+    return _post(
+      '/v1/loans/apply',
+      body: {'user_id': userId, 'amount': amount},
+      label: 'Apply for Loan',
+    );
+  }
+
+  static Future<Map<String, dynamic>> repayLoan(String loanId, double amount) async {
+    return _post(
+      '/v1/loans/$loanId/repay',
+      body: {'amount': amount},
+      label: 'Repay Loan',
+    );
+  }
+
+  static Future<Map<String, dynamic>> getAiAdvice(String userId) async {
+    return _get('/v1/users/$userId/ai-coach', label: 'Get AI Initial Advice');
   }
 
   static Future<Map<String, dynamic>> getAiCoachAdvice(String userId, String message) async {
     if (userId.isEmpty) throw Exception('No user ID');
-    final uri = Uri.parse('$baseUrl/v1/users/$userId/ai-coach')
-        .replace(queryParameters: {'q': message});
-    final response = await http.get(uri);
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Unknown error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Network error or invalid response');
-    }
+    // For GET with query params, just append it
+    return _get(
+      '/v1/users/$userId/ai-coach?q=${Uri.encodeComponent(message)}',
+      label: 'Ask AI Coach',
+    );
   }
 
   static Future<Map<String, dynamic>> sendMoney({
@@ -144,25 +171,18 @@ class ApiClient {
     required double amount,
     String? note,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/momo/transfer'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
+    return _post(
+      '/v1/momo/transfer',
+      body: {
         'user_id': userId,
         'recipient_phone': recipientPhone,
         'recipient_name': recipientName,
         'amount': amount,
         'note': note ?? 'Transfer to $recipientName',
-      }),
+      },
+      label: 'MoMo Transfer',
+      isMomoApi: true,
     );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Transfer error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Failed to connect to MoMo Transfer API');
-    }
   }
 
   static Future<Map<String, dynamic>> requestPayment({
@@ -170,23 +190,15 @@ class ApiClient {
     required double amount,
     String? message,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/v1/momo/requesttopay'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
+    return _post(
+      '/v1/momo/requesttopay',
+      body: {
         'payer_phone': payerPhone,
         'amount': amount,
         'message': message ?? 'MoMo Payment Request',
-      }),
+      },
+      label: 'MoMo Request to Pay',
+      isMomoApi: true,
     );
-    if (response.statusCode >= 200 && response.statusCode < 300) return jsonDecode(response.body);
-    try {
-      final errorData = jsonDecode(response.body);
-      throw ApiException(errorData['message'] ?? 'Request to Pay error', errorData['error']);
-    } catch (e) {
-      if (e is ApiException) throw e;
-      throw ApiException('Failed to connect to MoMo Request to Pay API');
-    }
   }
 }
-

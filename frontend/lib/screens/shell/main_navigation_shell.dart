@@ -5,6 +5,8 @@ import '../credit/credit_hub_screen.dart';
 import '../loans/loans_screen.dart';
 import '../bills/bills_screen.dart';
 import '../profile/profile_screen.dart';
+import '../../widgets/dev_log_panel.dart';
+import '../../services/api_logger.dart';
 
 class MainNavigationShell extends StatefulWidget {
   final int initialIndex;
@@ -16,6 +18,7 @@ class MainNavigationShell extends StatefulWidget {
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
   late int _currentIndex;
+  bool _isDevPanelOpen = false;
 
   @override
   void initState() {
@@ -25,6 +28,15 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   void _onTabTapped(int index) {
     setState(() => _currentIndex = index);
+  }
+
+  void _toggleDevPanel() {
+    setState(() {
+      _isDevPanelOpen = !_isDevPanelOpen;
+      if (_isDevPanelOpen) {
+        ApiLogger.instance.markAllRead();
+      }
+    });
   }
 
   @override
@@ -37,11 +49,70 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
+    final mainApp = Scaffold(
       backgroundColor: MoMoColors.navyBackground,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: screens,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _currentIndex,
+            children: screens,
+          ),
+          
+          // Floating toggle button
+          if (!_isDevPanelOpen)
+            Positioned(
+              top: 100,
+              right: 0,
+              child: GestureDetector(
+                onTap: _toggleDevPanel,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: Colors.black87,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      bottomLeft: Radius.circular(8),
+                    ),
+                    border: Border(
+                      left: BorderSide(color: MoMoColors.yellow, width: 2),
+                      top: BorderSide(color: MoMoColors.yellow, width: 2),
+                      bottom: BorderSide(color: MoMoColors.yellow, width: 2),
+                    )
+                  ),
+                  child: ListenableBuilder(
+                    listenable: ApiLogger.instance,
+                    builder: (context, _) {
+                      final unreadCount = ApiLogger.instance.unreadCount;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.terminal, color: MoMoColors.yellow, size: 16),
+                          if (unreadCount > 0) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.redAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$unreadCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            )
+                          ]
+                        ],
+                      );
+                    }
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -72,6 +143,34 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ),
           ),
         ),
+      ),
+    );
+
+    return Material(
+      color: const Color(0xFF1E1E1E),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRect(
+              child: mainApp,
+            ),
+          ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            width: _isDevPanelOpen ? 320 : 0,
+            child: ClipRect(
+              child: OverflowBox(
+                minWidth: 320,
+                maxWidth: 320,
+                alignment: Alignment.centerLeft,
+                child: DevLogPanel(
+                  onClose: _toggleDevPanel,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

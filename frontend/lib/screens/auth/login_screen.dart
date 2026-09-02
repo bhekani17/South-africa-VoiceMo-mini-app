@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/momo_theme.dart';
 import '../../state/app_state.dart';
-import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,16 +10,20 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _phoneController = TextEditingController(text: '082 771 9054');
-  final _pinController = TextEditingController(text: '1234');
-  bool _obscurePin = true;
+  final _phoneController = TextEditingController(text: '27788033288');
   bool _isLoading = false;
   String? _errorMessage;
+
+  final List<Map<String, String>> _demoAccounts = [
+    {'name': 'Thabo Nkosi (Platinum 870)', 'phone': '27788033288'},
+    {'name': 'Nomsa Dlamini (Gold 660)', 'phone': '27761000001'},
+    {'name': 'Sipho Mahlangu (Bronze 310)', 'phone': '27834000001'},
+    {'name': 'Zanele Mokoena (No score)', 'phone': '27726000001'},
+  ];
 
   @override
   void dispose() {
     _phoneController.dispose();
-    _pinController.dispose();
     super.dispose();
   }
 
@@ -30,19 +33,17 @@ class _LoginScreenState extends State<LoginScreen> {
       _errorMessage = null;
     });
 
-    await Future.delayed(const Duration(milliseconds: 600));
+    final appState = AppScope.of(context);
+    final errorMsg = await appState.momoSSOLogin(_phoneController.text.trim());
 
     if (!mounted) return;
-
-    final appState = AppScope.of(context);
-    final errorMsg = await appState.login(_phoneController.text, _pinController.text);
 
     if (errorMsg == null) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = errorMsg ?? 'Login failed.';
+        _errorMessage = errorMsg;
       });
     }
   }
@@ -65,7 +66,6 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -84,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Welcome Back',
+                'Connect with MoMo',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Enter your South African mobile number and 4-digit MoMo PIN to access your credit health and wallet.',
+                'Enter your MTN mobile number. Your MoMo account is your identity — no PIN or password needed.',
                 style: TextStyle(
                   fontSize: 13,
                   color: MoMoColors.textSecondary,
@@ -127,7 +127,42 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 20),
               ],
 
-              // Phone Number Field
+              // Dropdown for demo accounts
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: MoMoColors.cardNavy,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: MoMoColors.yellow.withOpacity(0.5)),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    hint: const Text('Select a Demo Account', style: TextStyle(color: MoMoColors.yellow)),
+                    dropdownColor: MoMoColors.cardNavy,
+                    icon: const Icon(Icons.arrow_drop_down, color: MoMoColors.yellow),
+                    value: _demoAccounts.any((a) => a['phone'] == _phoneController.text) ? _phoneController.text : null,
+                    items: _demoAccounts.map((account) {
+                      return DropdownMenuItem<String>(
+                        value: account['phone'],
+                        child: Text(
+                          account['name']!,
+                          style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _phoneController.text = val;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
               const Text(
                 'Mobile Phone Number',
                 style: TextStyle(
@@ -148,9 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       decoration: const BoxDecoration(
-                        border: Border(
-                          right: BorderSide(color: MoMoColors.borderSubtle),
-                        ),
+                        border: Border(right: BorderSide(color: MoMoColors.borderSubtle)),
                       ),
                       child: const Row(
                         children: [
@@ -172,6 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w700),
+                        onSubmitted: (_) => _handleLogin(),
                         decoration: const InputDecoration(
                           hintText: '82 123 4567',
                           hintStyle: TextStyle(color: MoMoColors.textSecondary),
@@ -183,74 +217,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 32),
 
-              // MoMo PIN Field
-              const Text(
-                '4-Digit Security PIN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: MoMoColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(
-                  color: MoMoColors.cardNavy,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: MoMoColors.borderSubtle),
-                ),
-                child: TextField(
-                  controller: _pinController,
-                  obscureText: _obscurePin,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  style: const TextStyle(
-                    color: MoMoColors.textPrimary,
-                    fontSize: 20,
-                    letterSpacing: 8.0,
-                    fontWeight: FontWeight.w900,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    hintText: '••••',
-                    hintStyle: const TextStyle(color: MoMoColors.textSecondary, letterSpacing: 8.0),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    prefixIcon: const Icon(Icons.lock_outline_rounded, color: MoMoColors.yellow, size: 20),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePin ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        color: MoMoColors.textSecondary,
-                        size: 20,
-                      ),
-                      onPressed: () => setState(() => _obscurePin = !_obscurePin),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('PIN reset instructions sent via SMS OTP to your registered phone.'),
-                        backgroundColor: MoMoColors.surfaceLight,
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Forgot PIN?',
-                    style: TextStyle(color: MoMoColors.yellow, fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Sign In Button
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -260,9 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     backgroundColor: MoMoColors.yellow,
                     foregroundColor: MoMoColors.textDark,
                     elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   child: _isLoading
                       ? const SizedBox(
@@ -271,76 +237,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: CircularProgressIndicator(color: MoMoColors.textDark, strokeWidth: 2.5),
                         )
                       : const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
-                          ),
+                          'Connect with MoMo',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.3),
                         ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
 
-              // Quick Biometric Option
               Center(
-                child: InkWell(
-                  onTap: _handleLogin,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: MoMoColors.yellow.withOpacity(0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.fingerprint_rounded, color: MoMoColors.yellow, size: 22),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'Sign In with Biometrics',
-                          style: TextStyle(
-                            color: MoMoColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
+                child: Text(
+                  'No registration needed — your MTN MoMo account is your identity.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: MoMoColors.textSecondary.withOpacity(0.7),
+                    height: 1.4,
                   ),
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Register Footer
-              Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Don\'t have a MoMo account? ',
-                      style: TextStyle(color: MoMoColors.textSecondary, fontSize: 13),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                        );
-                      },
-                      child: const Text(
-                        'Register',
-                        style: TextStyle(
-                          color: MoMoColors.yellow,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ],
@@ -350,3 +262,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+

@@ -101,114 +101,163 @@ class _HomeScreenState extends State<HomeScreen> {
     final nameController = TextEditingController();
     final amountController = TextEditingController(text: '150');
 
+    final List<Map<String, String>> demoContacts = [
+      {'name': 'Thabo Nkosi', 'phone': '27788033288'},
+      {'name': 'Nomsa Dlamini', 'phone': '27761000001'},
+      {'name': 'Sipho Mahlangu', 'phone': '27834000001'},
+      {'name': 'Zanele Mokoena', 'phone': '27726000001'},
+    ];
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-        ),
-        decoration: const BoxDecoration(
-          color: MoMoColors.navyBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      builder: (ctx) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setModalState) {
+          return Container(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            decoration: const BoxDecoration(
+              color: MoMoColors.navyBackground,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Send Money (P2P)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
-                IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Send Money (P2P)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
+                    IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text('Zero transaction fees to any MTN MoMo user in South Africa.', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
+                const SizedBox(height: 14),
+                
+                // Dropdown for Demo Contacts
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: MoMoColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      hint: const Text('Select a Contact', style: TextStyle(color: MoMoColors.textSecondary)),
+                      dropdownColor: MoMoColors.cardNavy,
+                      icon: const Icon(Icons.arrow_drop_down, color: MoMoColors.yellow),
+                      value: demoContacts.any((c) => c['phone'] == phoneController.text) ? phoneController.text : null,
+                      items: demoContacts.map((contact) {
+                        return DropdownMenuItem<String>(
+                          value: contact['phone'],
+                          child: Text(
+                            '${contact['name']} - ${contact['phone']}',
+                            style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setModalState(() {
+                            final contact = demoContacts.firstWhere((c) => c['phone'] == val);
+                            nameController.text = contact['name']!;
+                            phoneController.text = contact['phone']!;
+                          });
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                TextField(
+                  controller: nameController,
+                  style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    hintText: 'Recipient Full Name (e.g. Thabo Molefe)',
+                    hintStyle: const TextStyle(color: MoMoColors.textSecondary),
+                    filled: true,
+                    fillColor: MoMoColors.surfaceLight,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: phoneController,
+                  keyboardType: TextInputType.phone,
+                  style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    hintText: 'Recipient Phone (+27 82 123 4567)',
+                    hintStyle: const TextStyle(color: MoMoColors.textSecondary),
+                    filled: true,
+                    fillColor: MoMoColors.surfaceLight,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: amountController,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w800),
+                  decoration: InputDecoration(
+                    prefixText: 'R ',
+                    prefixStyle: const TextStyle(color: MoMoColors.yellow, fontSize: 18, fontWeight: FontWeight.w800),
+                    filled: true,
+                    fillColor: MoMoColors.surfaceLight,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: MoMoColors.yellow,
+                      foregroundColor: MoMoColors.textDark,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () async {
+                      final amt = double.tryParse(amountController.text) ?? 0.0;
+                      final recipient = nameController.text.trim();
+                      final phone = phoneController.text.trim();
+
+                      if (amt > 0 && recipient.isNotEmpty) {
+                        final appState = AppScope.of(context);
+                        Navigator.pop(ctx);
+                        final success = await appState.sendMoney(amt, phone.isNotEmpty ? phone : '27788033288', recipient);
+                        if (!context.mounted) return;
+                        if (success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Successfully sent R ${amt.toStringAsFixed(2)} to $recipient via MoMo!'),
+                              backgroundColor: MoMoColors.success,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Insufficient wallet balance.'),
+                              backgroundColor: MoMoColors.error,
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('Send Money Free', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 8),
-            const Text('Zero transaction fees to any MTN MoMo user in South Africa.', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
-            const SizedBox(height: 14),
-            TextField(
-              controller: nameController,
-              style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w600),
-              decoration: InputDecoration(
-                hintText: 'Recipient Full Name (e.g. Thabo Molefe)',
-                hintStyle: const TextStyle(color: MoMoColors.textSecondary),
-                filled: true,
-                fillColor: MoMoColors.surfaceLight,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: phoneController,
-              keyboardType: TextInputType.phone,
-              style: const TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w600),
-              decoration: InputDecoration(
-                hintText: 'Recipient Phone (+27 82 123 4567)',
-                hintStyle: const TextStyle(color: MoMoColors.textSecondary),
-                filled: true,
-                fillColor: MoMoColors.surfaceLight,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: amountController,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w800),
-              decoration: InputDecoration(
-                prefixText: 'R ',
-                prefixStyle: const TextStyle(color: MoMoColors.yellow, fontSize: 18, fontWeight: FontWeight.w800),
-                filled: true,
-                fillColor: MoMoColors.surfaceLight,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: MoMoColors.yellow,
-                  foregroundColor: MoMoColors.textDark,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () async {
-                  final amt = double.tryParse(amountController.text) ?? 0.0;
-                  final recipient = nameController.text.trim();
-                  final phone = phoneController.text.trim();
-
-                  if (amt > 0 && recipient.isNotEmpty) {
-                    final appState = AppScope.of(context);
-                    Navigator.pop(ctx);
-                    final success = await appState.sendMoney(amt, phone.isNotEmpty ? phone : '27788033288', recipient);
-                    if (!context.mounted) return;
-                    if (success) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Successfully sent R ${amt.toStringAsFixed(2)} to $recipient via MoMo!'),
-                          backgroundColor: MoMoColors.success,
-                        ),
-                      );
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Insufficient wallet balance.'),
-                          backgroundColor: MoMoColors.error,
-                        ),
-                      );
-                    }
-                  }
-                },
-                child: const Text('Send Money Free', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-              ),
-            ),
-          ],
-        ),
+          );
+        }
       ),
     );
   }

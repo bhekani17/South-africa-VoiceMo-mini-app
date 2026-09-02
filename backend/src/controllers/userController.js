@@ -34,10 +34,14 @@ export async function momoSSOLogin(c) {
       formattedPhone = formatMsisdn(fallback);
     }
 
-    // Confirm the account is live on MTN's network
-    const isActive = await checkAccountHolderActive(c.env, formattedPhone);
-    if (!isActive) {
-      return c.json({ error: 'INACTIVE_MOMO_ACCOUNT', message: 'MTN MoMo account is not active' }, 403);
+    // Confirm the account is live on MTN's network.
+    // DEMO_MODE skips the live check so seeded demo accounts work without real MTN numbers.
+    const demoMode = c.env.DEMO_MODE === 'true';
+    if (!demoMode) {
+      const isActive = await checkAccountHolderActive(c.env, formattedPhone);
+      if (!isActive) {
+        return c.json({ error: 'INACTIVE_MOMO_ACCOUNT', message: 'MTN MoMo account is not active' }, 403);
+      }
     }
 
     // Pull KYC name directly from MoMo — this is always the source of truth
