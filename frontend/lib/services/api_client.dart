@@ -39,4 +39,23 @@ class ApiClient {
     if (response.statusCode == 200) return jsonDecode(response.body);
     throw Exception('Failed to repay loan: ${response.body}');
   }
+
+
+  static Future<Map<String, dynamic>> getUserSummary(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/summary'));
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to fetch summary');
+  }
+
+  static Future<Map<String, dynamic>> getUserScore(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/score'));
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to fetch score');
+  }
+
+  static Future<Map<String, dynamic>> getUserLoans(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/loans'));
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to fetch loans');
+  }
 }
