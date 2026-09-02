@@ -4,10 +4,30 @@ import 'package:http/http.dart' as http;
 class ApiClient {
   static const String baseUrl = 'https://momo-credit.pasekamabitsela22.workers.dev';
 
-  static Future<Map<String, dynamic>> login(String phone) async {
+    static Future<Map<String, dynamic>> login(String phone, String pin) async {
     final response = await http.post(
-      Uri.parse('$baseUrl/v1/auth/momo-sso'),
+      Uri.parse('$baseUrl/v1/auth/login'),
       headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'phone_number': phone, 'pin': pin}),
+    );
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to login: ${response.body}');
+  }
+
+  static Future<Map<String, dynamic>> register(String fullName, String saId, String phone, String pin) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/auth/register'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'full_name': fullName,
+        'sa_id': saId,
+        'phone_number': phone,
+        'pin': pin
+      }),
+    );
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to register: ${response.body}');
+  },
       body: jsonEncode({'momo_mini_app_token': 'test-token', 'phone_number': phone}),
     );
     if (response.statusCode == 200) return jsonDecode(response.body);

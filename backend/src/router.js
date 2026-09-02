@@ -4,7 +4,7 @@ import { openapiDocument } from './docs/openapi.js';
 
 // Controllers
 import { handleCollectionWebhook, handleDisbursementWebhook } from './controllers/webhookController.js';
-import { momoSSOLogin, syncMomoHistory, getUserSummary , deleteUser } from './controllers/userController.js';
+import { momoSSOLogin, syncMomoHistory, getUserSummary , deleteUser, login, register } from './controllers/userController.js';
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
 import { getAiCoachFeedback } from './controllers/aiCoachController.js';
 import { getScore, getLoanEligibilityPreview } from './controllers/scoreController.js';
@@ -27,6 +27,8 @@ router.get('/openapi.json', c => c.json(openapiDocument));
 
 // ── 1. Mini-App Single Sign-On (SSO) & Data Sync ────────
 router.post('/v1/auth/momo-sso',               momoSSOLogin);
+router.post('/v1/auth/login',                  login);
+router.post('/v1/auth/register',               register);
 router.post('/v1/users/:userId/sync-history',  syncMomoHistory);
 router.get('/v1/users/:userId/summary',        getUserSummary);
 router.delete('/v1/users/:userId/account', deleteUser);

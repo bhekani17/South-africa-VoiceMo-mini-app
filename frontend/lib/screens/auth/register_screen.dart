@@ -79,7 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
 
     final appState = AppScope.of(context);
-    final success = appState.register(
+    final success = await appState.register(
       fullName: name,
       saId: id,
       phone: phone,

@@ -39,3 +39,25 @@ export async function getAllActiveUsers(db) {
     .all();
   return (r.results || []).map(row => row.id);
 }
+
+export async function registerUser(db, momoUserId, phoneNumber, fullName, saId, pin) {
+  const id = ulid();
+  const now = new Date().toISOString();
+
+  await db
+    .prepare(
+      `INSERT INTO users (id, momo_user_id, phone_number, full_name, sa_id, pin, kyc_tier, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'basic', 'active', ?, ?)`
+    )
+    .bind(id, momoUserId, phoneNumber || null, fullName || null, saId || null, pin || null, now, now)
+    .run();
+
+  return { id, momo_user_id: momoUserId, phone_number: phoneNumber, full_name: fullName, sa_id: saId, kyc_tier: 'basic', status: 'active', created_at: now };
+}
+
+export async function getUserByPhone(db, phoneNumber) {
+  return db
+    .prepare('SELECT * FROM users WHERE phone_number = ?')
+    .bind(phoneNumber)
+    .first();
+}

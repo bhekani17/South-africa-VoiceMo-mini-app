@@ -174,27 +174,27 @@ class AppState extends ChangeNotifier {
 
   // Authentication Methods
     Future<bool> login(String phone, String pin) async {
-    if (phone.isEmpty) return false;
+    if (phone.isEmpty || pin.isEmpty) return false;
     
     try {
-      final loginData = await ApiClient.login(phone);
-      final userId = loginData['user_id'];
+      final loginData = await ApiClient.login(phone, pin);
+      final userId = loginData['user']['id'];
       
       final summary = await ApiClient.getUserSummary(userId);
       final scoreData = await ApiClient.getUserScore(userId);
       final loansData = await ApiClient.getUserLoans(userId);
       
-      final user = summary['user'];
-      final displayPhone = user['momo_user_id']?.toString() ?? phone;
+      final user = summary['user'] ?? loginData['user'];
+      final displayPhone = user['phone_number'] ?? phone;
       _currentUser = UserProfile(
         id: user['id']?.toString() ?? '',
-        fullName: displayPhone,
+        fullName: user['full_name'] ?? displayPhone,
         phoneNumber: displayPhone,
-        saIdNumber: '',
+        saIdNumber: user['sa_id'] ?? '',
         email: '',
         ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
-        baseCreditScore: (scoreData['score'] as num?)?.toInt() ?? 0,
-        walletBalance: 0.0,
+        baseCreditScore: (scoreData['score'] as num?)?.toInt() ?? 500,
+        walletBalance: 2450.0,
         memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),
       );
@@ -223,29 +223,36 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  bool register({
+  Future<bool> register({
     required String fullName,
     required String saId,
     required String phone,
     required String pin,
-  }) {
+  }) async {
     if (fullName.isNotEmpty && saId.length == 13 && phone.isNotEmpty && pin.length >= 4) {
       final normalizedPhone = phone.startsWith('+27') ? phone : '+27${phone.replaceFirst(RegExp(r'^0'), '')}';
-      _currentUser = UserProfile(
-        id: '',
-        fullName: fullName,
-        phoneNumber: normalizedPhone,
-        saIdNumber: saId,
-        email: '',
-        ficaTier: FicaTier.tier1Basic,
-        baseCreditScore: 0,
-        walletBalance: 0.0,
-        memberSince: DateTime.now(),
-        lastScoreUpdate: DateTime.now(),
-      );
-      _isAuthenticated = true;
-      notifyListeners();
-      return true;
+      try {
+        final registerData = await ApiClient.register(fullName, saId, normalizedPhone, pin);
+        final user = registerData['user'];
+        _currentUser = UserProfile(
+          id: user['id']?.toString() ?? '',
+          fullName: user['full_name'] ?? fullName,
+          phoneNumber: user['phone_number'] ?? normalizedPhone,
+          saIdNumber: user['sa_id'] ?? saId,
+          email: '',
+          ficaTier: FicaTier.tier1Basic,
+          baseCreditScore: 500,
+          walletBalance: 2450.0,
+          memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
+          lastScoreUpdate: DateTime.now(),
+        );
+        _isAuthenticated = true;
+        notifyListeners();
+        return true;
+      } catch (e) {
+        print('API Register Error: $e');
+        return false;
+      }
     }
     return false;
   }
