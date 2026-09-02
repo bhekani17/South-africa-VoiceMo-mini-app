@@ -273,6 +273,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: MoMoColors.textPrimary),
+          onPressed: () {
+            // Exit mini-app logic
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Exiting MoCredit Mini-App...')),
+            );
+          },
+        ),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -27,7 +27,7 @@ class SandboxPartnerService {
         partnerName: 'JUMO QwikLoan',
         description: 'Instant short-term cash loans directly to your MoMo wallet.',
         offerTitle: 'R500 - R2,000 Instant Cash',
-        requiredScore: 550,
+        requiredScore: 400, // Unlocks at Silver (Grow)
         domain: 'jumo.world',
         iconData: Icons.money_rounded,
         brandColor: const Color(0xFFE91E63), 
@@ -36,16 +36,16 @@ class SandboxPartnerService {
         partnerName: 'Shoprite',
         description: 'Get an instant grocery voucher to feed your family before payday.',
         offerTitle: 'R500 Zero-Interest Grocery Advance',
-        requiredScore: 580,
+        requiredScore: 400, // Unlocks at Silver (Grow)
         domain: 'shoprite.co.za',
         iconData: Icons.local_grocery_store_rounded,
-        brandColor: const Color(0xFFE31837), // Shoprite Red
+        brandColor: const Color(0xFFE31837), 
       ),
       PartnerOffer(
         partnerName: 'PayJustNow',
         description: 'Buy now, pay in 3 zero-interest installments at 2,500+ stores.',
         offerTitle: 'R1,500 Virtual MoMo Shopping Card',
-        requiredScore: 600,
+        requiredScore: 600, // Unlocks at Gold (Thrive)
         domain: 'payjustnow.com',
         iconData: Icons.shopping_cart_rounded,
         brandColor: const Color(0xFF3B82F6), 
@@ -54,7 +54,7 @@ class SandboxPartnerService {
         partnerName: 'Lula (SME Finance)',
         description: 'Working capital to buy stock and grow your Spaza shop.',
         offerTitle: 'R5,000 Business Working Capital',
-        requiredScore: 650,
+        requiredScore: 600, // Unlocks at Gold (Thrive)
         domain: 'lula.co.za',
         iconData: Icons.storefront_rounded,
         brandColor: const Color(0xFF10B981), 
@@ -63,16 +63,16 @@ class SandboxPartnerService {
         partnerName: 'TymeBank',
         description: 'Access MoreTyme BNPL directly from your MoMo wallet.',
         offerTitle: 'R2,000 MoreTyme Checkout Limit',
-        requiredScore: 680,
+        requiredScore: 600, // Unlocks at Gold (Thrive)
         domain: 'tymebank.co.za',
         iconData: Icons.account_balance_rounded,
-        brandColor: const Color(0xFFFACC15), // TymeBank Yellow
+        brandColor: const Color(0xFFFACC15), 
       ),
       PartnerOffer(
         partnerName: 'M-KOPA',
         description: 'Get a new smartphone today and pay it off daily via MoMo.',
         offerTitle: 'Zero-Deposit Samsung Galaxy',
-        requiredScore: 700,
+        requiredScore: 800, // Unlocks at Platinum (Prime)
         domain: 'm-kopa.com',
         iconData: Icons.phone_android_rounded,
         brandColor: const Color(0xFFFF9800), 
@@ -81,19 +81,19 @@ class SandboxPartnerService {
         partnerName: 'Pineapple Insurance',
         description: 'Protect your assets with premium tech-first insurance.',
         offerTitle: '50% Off Smartphone Cover',
-        requiredScore: 720,
+        requiredScore: 800, // Unlocks at Platinum (Prime)
         domain: 'pineapple.co.za',
         iconData: Icons.shield_rounded,
-        brandColor: const Color(0xFFFF007F), // Pineapple Pink
+        brandColor: const Color(0xFFFF007F), 
       ),
       PartnerOffer(
         partnerName: 'FinChoice',
         description: 'Long-term personal loans for major life events and emergencies.',
         offerTitle: 'R10,000 Personal Loan (Low Interest)',
-        requiredScore: 750,
+        requiredScore: 800, // Unlocks at Platinum (Prime)
         domain: 'finchoice.co.za',
         iconData: Icons.account_balance_wallet_rounded,
-        brandColor: const Color(0xFF1E3A8A), // Finchoice Navy
+        brandColor: const Color(0xFF1E3A8A), 
       ),
     ];
   }

@@ -115,6 +115,14 @@ class MarketplaceScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: MoMoColors.textPrimary),
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Exiting MoCredit Mini-App...')),
+            );
+          },
+        ),
         title: const Text('Partner Marketplace', style: TextStyle(color: MoMoColors.textPrimary)),
       ),
       body: SingleChildScrollView(

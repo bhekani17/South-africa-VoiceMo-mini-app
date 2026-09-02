@@ -30,6 +30,14 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       backgroundColor: MoMoColors.navyBackground,
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: MoMoColors.textPrimary),
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Exiting MoCredit Mini-App...')),
+            );
+          },
+        ),
         title: const Text('Data & Privacy', style: TextStyle(color: MoMoColors.textPrimary)),
         elevation: 0,
       ),

@@ -14,6 +14,14 @@ class BuilderScreen extends StatelessWidget {
       backgroundColor: MoMoColors.navyBackground,
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: MoMoColors.textPrimary),
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Exiting MoCredit Mini-App...')),
+            );
+          },
+        ),
         title: const Text('Credit Builder', style: TextStyle(color: MoMoColors.textPrimary)),
         elevation: 0,
       ),
