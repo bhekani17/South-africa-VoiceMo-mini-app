@@ -18,10 +18,13 @@ import { triggerReminderPush } from './controllers/notificationController.js';
 const router = new Hono();
 
 router.use('*', cors({
-  origin: '*',
+  origin: (origin) => origin || '*',
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  credentials: true,
 }));
+
+router.options('*', (c) => c.text('', 204));
 
 // ── Health ──────────────────────────────────────────────
 router.get('/', c => c.json({ service: 'MoMo Credit Mini-App API', version: '2.0.0', status: 'ok' }));

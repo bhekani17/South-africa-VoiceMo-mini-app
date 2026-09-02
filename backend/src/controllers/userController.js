@@ -126,7 +126,7 @@ export async function register(c) {
 
     let user = await getUserByPhone(c.env.DB, phone_number);
     if (user) {
-      return c.json({ error: 'USER_EXISTS', message: 'User with this phone number already exists' }, 400);
+      return c.json({ error: 'USER_EXISTS', message: 'User already exists, please sign in.' }, 400);
     }
 
     // Verify with MoMo API

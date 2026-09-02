@@ -29,4 +29,20 @@ describe('MoMo Credit Mini-App API', () => {
     const body = await res.json();
     expect(body.status).toBe('ok');
   });
+
+  it('OPTIONS /v1/auth/momo-sso should return 204 for CORS preflight', async () => {
+    const req = new Request('http://localhost/v1/auth/momo-sso', {
+      method: 'OPTIONS',
+      headers: {
+        'Origin': 'https://momo-credit-app.pages.dev',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'Content-Type'
+      }
+    });
+    
+    const env = { DB: {} };
+    const res = await app.fetch(req, env);
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
 });

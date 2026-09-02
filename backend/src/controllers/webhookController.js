@@ -19,14 +19,16 @@ async function processWebhook(c, normalizer) {
   const raw = await c.req.json();
   const refId =
     raw.financialTransactionId || raw.referenceId || raw.externalId || `unknown-${Date.now()}`;
+  const status = raw.status || 'UNKNOWN';
 
-  // Idempotency: reject duplicates (MTN retries same reference)
-  const seen = await env.IDEMPOTENCY.get(`webhook:${refId}`);
+  // Idempotency: reject duplicates per state transition
+  const idempotencyKey = `webhook:${refId}:${status}`;
+  const seen = await env.IDEMPOTENCY.get(idempotencyKey);
   if (seen) return c.json({ status: 'duplicate', reference_id: refId }, 200);
 
   const event = normalizer(raw);
   await enqueueTransactionEvent(env.TXN_QUEUE, event);
-  await env.IDEMPOTENCY.put(`webhook:${refId}`, '1', { expirationTtl: 172800 }); // 48h TTL
+  await env.IDEMPOTENCY.put(idempotencyKey, '1', { expirationTtl: 172800 }); // 48h TTL
 
   return c.json({ status: 'accepted', reference_id: refId }, 202);
 }

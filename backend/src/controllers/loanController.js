@@ -33,27 +33,20 @@ export async function repayLoan(c) {
     // Trigger MoMo RequestToPay SDK/API
     const rtpResult = await requestToPay(c.env, user.momo_user_id, amountToPay, loanId);
     
-    // Update Granular Ledger
-    const newSettled = (loan.amount_settled || 0) + amountToPay;
-    const newOutstanding = Math.max(0, loan.outstanding_balance - amountToPay);
-    const newStatus = newOutstanding <= 0 ? 'paid' : loan.status;
+    // Do NOT update granular ledger synchronously here!
+    // The webhook will do it when the user actually approves the prompt and the transaction is SUCCESSFUL.
 
-    await c.env.DB.prepare('UPDATE loans SET amount_settled = ?, outstanding_balance = ?, status = ? WHERE id = ?')
-      .bind(newSettled, newOutstanding, newStatus, loanId)
-      .run();
-
-    await createRepaymentRecord(c.env.DB, loanId, amountToPay, rtpResult.referenceId);
-
-    // If fully paid, give them +30 XP!
-    if (newStatus === 'paid') {
-      await c.env.DB.prepare('UPDATE users SET xp = xp + 30 WHERE id = ?').bind(user.id).run();
-    }
+    // Just insert a PENDING repayment record
+    await c.env.DB.prepare(
+      `INSERT INTO loan_repayments (id, loan_id, amount, status, collections_ref, created_at)
+       VALUES (lower(hex(randomblob(16))), ?, ?, 'pending', ?, datetime('now'))`
+    ).bind(loanId, amountToPay, rtpResult.referenceId).run();
 
     return c.json({ 
-      message: `Repayment of R${amountToPay} processing via MoMo.`,
-      status: newStatus,
-      outstanding_balance: newOutstanding,
-      xp_awarded: newStatus === 'paid' ? 30 : 0
+      message: `Repayment of R${amountToPay} processing via MoMo. Check your phone to approve.`,
+      status: 'pending',
+      outstanding_balance: loan.outstanding_balance,
+      xp_awarded: 0
     });
   } catch (err) {
     return errorResponse(c, err);

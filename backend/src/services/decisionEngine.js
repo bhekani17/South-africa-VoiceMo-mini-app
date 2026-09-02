@@ -55,21 +55,24 @@ export async function evaluateLoanApplication(db, env, userId, requestedAmount) 
   // Create pending loan record
   const loan = await createLoanRecord(db, userId, scoreRecord.tier, requestedAmount, limit.interest_rate);
 
-  // Disburse via MTN MoMo (falls back to mock if env keys not set)
+  // Disburse via MTN MoMo
   let disbursedRef = `MOCK-${loan.id}`;
   try {
     const result = await disburseLoan(env, user.momo_user_id || userId, requestedAmount, loan.id);
     disbursedRef = result.referenceId || disbursedRef;
   } catch (err) {
     console.error('[decisionEngine] Disbursement error:', err.message);
-    // Proceed with mock ref in sandbox/dev
+    // DO NOT swallow error in production. Delete the pending loan or mark failed.
+    await db.prepare("UPDATE loans SET status = 'failed' WHERE id = ?").bind(loan.id).run();
+    throw new DeniedError('DISBURSEMENT_FAILED', 'Failed to disburse funds: ' + err.message);
   }
 
-  await markLoanDisbursed(db, loan.id, disbursedRef);
+  // Update loan to reflect the disbursement initiation
+  await db.prepare("UPDATE loans SET disbursed_ref = ?, status = 'pending_disbursement' WHERE id = ?").bind(disbursedRef, loan.id).run();
 
   return {
     approved: true,
-    loan: { ...loan, status: 'disbursed', disbursed_ref: disbursedRef },
+    loan: { ...loan, status: 'pending_disbursement', disbursed_ref: disbursedRef },
     tier: scoreRecord.tier,
     limit: {
       max_amount: limit.max_amount,

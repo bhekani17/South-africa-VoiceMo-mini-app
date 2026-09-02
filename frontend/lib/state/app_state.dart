@@ -177,8 +177,10 @@ class AppState extends ChangeNotifier {
     Future<String?> login(String phone, String pin) async {
     if (phone.isEmpty || pin.isEmpty) return 'Please provide phone and PIN';
     
+    final normalizedPhone = phone.startsWith('+27') ? phone : '+27${phone.replaceFirst(RegExp(r'^0'), '')}';
+
     try {
-      final loginData = await ApiClient.login(phone, pin);
+      final loginData = await ApiClient.login(normalizedPhone, pin);
       final userId = loginData['user']['id'];
       
       final summary = await ApiClient.getUserSummary(userId);
