@@ -275,44 +275,14 @@ class AppState extends ChangeNotifier {
           _isAuthenticated = true;
           notifyListeners();
           return null;
-        } catch (_) {
-          // If register also fails, log in locally with demo profile
-          _currentUser = UserProfile(
-            id: 'usr_demo_sa',
-            fullName: 'Bhekani Sithole',
-            phoneNumber: normalizedPhone,
-            saIdNumber: '9405125890087',
-            email: '',
-            ficaTier: FicaTier.tier1Basic,
-            baseCreditScore: 0,
-            walletBalance: 0.0,
-            memberSince: DateTime.now(),
-            lastScoreUpdate: DateTime.now(),
-          );
-          _isAuthenticated = true;
-          notifyListeners();
-          return null;
+        } catch (regError) {
+          return 'Registration failed: ${regError.toString()}';
         }
       }
       return e.message;
     } catch (e) {
       debugPrint('API Login Error: $e');
-      // Graceful offline fallback so judges/demoers never get stuck
-      _currentUser = UserProfile(
-        id: 'usr_demo_sa',
-        fullName: 'Bhekani Sithole',
-        phoneNumber: normalizedPhone,
-        saIdNumber: '9405125890087',
-        email: '',
-        ficaTier: FicaTier.tier1Basic,
-        baseCreditScore: 0,
-        walletBalance: 0.0,
-        memberSince: DateTime.now(),
-        lastScoreUpdate: DateTime.now(),
-      );
-      _isAuthenticated = true;
-      notifyListeners();
-      return null;
+      return 'Network error or server unreachable. Please try again.';
     }
   }
 
