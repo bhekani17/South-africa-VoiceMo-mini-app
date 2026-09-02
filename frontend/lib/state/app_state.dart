@@ -349,19 +349,20 @@ class AppState extends ChangeNotifier {
     return false;
   }
 
-    Future<bool> repayLoan(String loanId, double amountToPay) async {
+    Future<bool> repayLoan(String loanId, [double? amountToPay]) async {
     final index = _activeLoans.indexWhere((l) => l.id == loanId);
     if (index == -1) return false;
 
     final loan = _activeLoans[index];
+    final payAmount = amountToPay ?? loan.remainingBalance;
 
     try {
-      final response = await ApiClient.repayLoan(loanId, amountToPay);
+      final response = await ApiClient.repayLoan(loanId, payAmount);
       
-      final remaining = response['outstanding_balance'] != null ? (response['outstanding_balance'] as num).toDouble() : loan.remainingBalance - amountToPay;
+      final remaining = response['outstanding_balance'] != null ? (response['outstanding_balance'] as num).toDouble() : loan.remainingBalance - payAmount;
       
-      _currentUser.walletBalance -= amountToPay; // Assuming money leaves wallet
-      loan.amountPaid += amountToPay;
+      _currentUser.walletBalance -= payAmount; // Assuming money leaves wallet
+      loan.amountPaid += payAmount;
       
       if (response['status'] == 'paid' || remaining <= 0) {
         loan.status = LoanStatus.repaid;
@@ -375,7 +376,7 @@ class AppState extends ChangeNotifier {
             id: 'tx_repay_${DateTime.now().millisecondsSinceEpoch}',
             title: 'Loan Settlement: ${loan.title}',
             subtitle: 'Repayment Completed (+35 Score Boost)',
-            amount: amountToPay,
+            amount: payAmount,
             isPositive: false,
             icon: Icons.check_circle_rounded,
             timestamp: DateTime.now(),
@@ -399,7 +400,7 @@ class AppState extends ChangeNotifier {
             id: 'tx_repay_partial_${DateTime.now().millisecondsSinceEpoch}',
             title: 'Partial Repayment: ${loan.title}',
             subtitle: 'Outstanding: R$remaining',
-            amount: amountToPay,
+            amount: payAmount,
             isPositive: false,
             icon: Icons.sync_rounded,
             timestamp: DateTime.now(),

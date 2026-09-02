@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Account & Credit Settings'), findsOneWidget);
   });
 
-  test('AppState score calculation, loan application, and bill payment work accurately', () {
+  test('AppState score calculation, loan application, and bill payment work accurately', () async {
     final state = AppState();
 
     // Default user starting score
@@ -69,7 +69,7 @@ void main() {
     expect(state.paidBills.first.generatedToken, isNotNull);
 
     // Apply for R1,000 Micro-Advance
-    final loanApplied = state.applyForLoan(1000.0, 30);
+    final loanApplied = await state.applyForLoan(1000.0, 30);
     expect(loanApplied, true);
     expect(state.walletBalance, 3250.00);
     expect(state.activeLoans.length, 1);
@@ -77,7 +77,7 @@ void main() {
 
     // Settle Loan in Full
     final loanId = state.activeLoans.first.id;
-    final loanRepaid = state.repayLoan(loanId);
+    final loanRepaid = await state.repayLoan(loanId);
     expect(loanRepaid, true);
     expect(state.activeLoans.first.status.name, 'repaid');
 
