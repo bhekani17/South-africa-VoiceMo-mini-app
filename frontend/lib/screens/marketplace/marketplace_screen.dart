@@ -22,23 +22,21 @@ class MarketplaceScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: 72,
-              height: 72,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: offer.brandColor.withOpacity(0.15),
+              width: 90,
+              height: 90,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(36),
+                borderRadius: BorderRadius.circular(45),
                 child: Image.network(
                   'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 40),
+                  errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 50),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Text(
               'Pre-Approved for ${offer.partnerName}',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
@@ -83,7 +81,7 @@ class MarketplaceScreen extends StatelessWidget {
                 onPressed: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text('Offer claimed! Added to your MoMo wallet.'),
                       backgroundColor: MoMoColors.success,
                     ),
@@ -187,13 +185,9 @@ class MarketplaceScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: isLocked ? MoMoColors.surfaceLight : MoMoColors.cardNavy,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isLocked ? MoMoColors.borderSubtle : offer.brandColor.withOpacity(0.3),
-            width: isLocked ? 1 : 1.5,
-          ),
           boxShadow: isLocked ? [] : [
             BoxShadow(
-              color: offer.brandColor.withOpacity(0.08),
+              color: Colors.black.withOpacity(0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             )
@@ -203,33 +197,31 @@ class MarketplaceScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(8),
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: isLocked ? Colors.grey.withOpacity(0.2) : offer.brandColor.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 child: ColorFiltered(
                   colorFilter: isLocked 
                       ? const ColorFilter.matrix(<double>[
                           0.2126, 0.7152, 0.0722, 0, 0,
                           0.2126, 0.7152, 0.0722, 0, 0,
                           0.2126, 0.7152, 0.0722, 0, 0,
-                          0,      0,      0,      0.6, 0,
+                          0,      0,      0,      0.5, 0,
                         ])
                       : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
                   child: Image.network(
                     'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: isLocked ? Colors.grey : offer.brandColor, size: 24),
+                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: isLocked ? Colors.grey : offer.brandColor, size: 32),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +279,7 @@ class MarketplaceScreen extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: userScore / offer.requiredScore,
                               backgroundColor: Colors.grey.withOpacity(0.2),
-                              valueColor: AlwaysStoppedAnimation<Color>(MoMoColors.yellow),
+                              valueColor: const AlwaysStoppedAnimation<Color>(MoMoColors.yellow),
                               minHeight: 6,
                             ),
                           ),

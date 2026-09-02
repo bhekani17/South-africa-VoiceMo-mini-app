@@ -77,23 +77,21 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 child: Row(
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
-                      padding: const EdgeInsets.all(6),
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: partner.brandColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(8),
                         child: Image.network(
                           'https://img.logo.dev/${partner.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(partner.iconData, color: partner.brandColor, size: 20),
+                          errorBuilder: (context, error, stackTrace) => Icon(partner.iconData, color: partner.brandColor, size: 24),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
