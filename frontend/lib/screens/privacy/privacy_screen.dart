@@ -10,7 +10,7 @@ class PrivacyScreen extends StatelessWidget {
       backgroundColor: MoMoColors.navyBackground,
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
-        title: const Text('Data & Privacy', style: TextStyle(color: MoMoColors.textLight)),
+        title: const Text('Data & Privacy', style: TextStyle(color: MoMoColors.textPrimary)),
         elevation: 0,
       ),
       body: Center(

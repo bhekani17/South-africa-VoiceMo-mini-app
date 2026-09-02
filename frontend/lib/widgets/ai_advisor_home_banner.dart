@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/momo_theme.dart';
 import '../state/app_state.dart';
-import '../screens/advisor/ai_advisor_screen.dart';
 
 class AiAdvisorHomeBanner extends StatelessWidget {
   const AiAdvisorHomeBanner({super.key});
@@ -29,8 +28,8 @@ class AiAdvisorHomeBanner extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AiAdvisorScreen()),
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('AI Advisor chatting feature coming soon!')),
             );
           },
           borderRadius: BorderRadius.circular(20),
