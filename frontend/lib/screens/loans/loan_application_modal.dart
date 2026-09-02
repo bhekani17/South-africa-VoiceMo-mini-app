@@ -31,10 +31,12 @@ class _LoanApplicationModalState extends State<LoanApplicationModal> {
     if (!mounted) return;
 
     final appState = AppScope.of(context);
-    final success = appState.applyForLoan(
+    final success = await appState.applyForLoan(
       widget.calculation.principal,
       widget.calculation.days,
     );
+
+    if (!mounted) return;
 
     setState(() => _isProcessing = false);
 

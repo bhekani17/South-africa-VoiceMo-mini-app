@@ -56,8 +56,15 @@ export async function registerUser(db, momoUserId, phoneNumber, fullName, saId, 
 }
 
 export async function getUserByPhone(db, phoneNumber) {
+  if (!phoneNumber) return null;
+  const digitsOnly = String(phoneNumber).replace(/\D/g, '');
+  const local = digitsOnly.startsWith('27') ? '0' + digitsOnly.substring(2) : digitsOnly;
+  const intlWithPlus = digitsOnly.startsWith('27') ? '+' + digitsOnly : (digitsOnly.startsWith('0') ? '+27' + digitsOnly.substring(1) : '+27' + digitsOnly);
+  const intlNoPlus = intlWithPlus.replace('+', '');
+
   return db
-    .prepare('SELECT * FROM users WHERE phone_number = ?')
-    .bind(phoneNumber)
+    .prepare('SELECT * FROM users WHERE phone_number = ? OR phone_number = ? OR phone_number = ? OR phone_number = ? LIMIT 1')
+    .bind(phoneNumber, local, intlWithPlus, intlNoPlus)
     .first();
 }
+
