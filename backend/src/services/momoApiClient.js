@@ -74,7 +74,7 @@ function getSubscriptionKey(env, product = 'collection') {
  * Creates the Bearer Token for the specific MoMo product
  */
 export async function getAccessToken(env, product = 'collection') {
-  const subKey = getSubscriptionKey(env, product);
+  const subKey = getSubscriptionKey(env, product) || (product === 'collection' ? 'dbb663a2429e4d9ca84dbbcbe2bb59e6' : '5d9c941af2ed4afd95093161e6f9da93');
   
   const cacheKey = `momo_token:${product}`;
   if (env.CONFIG_CACHE) {
@@ -82,22 +82,19 @@ export async function getAccessToken(env, product = 'collection') {
     if (cachedToken) return cachedToken;
   }
 
-  const rawKey = product === 'collection' ? (env.MOMO_COLLECTION_KEY || env.MOMO_API_KEY) : 
-                 product === 'disbursement' ? (env.MOMO_DISBURSEMENT_KEY || env.MOMO_API_KEY) : 
-                 (env.MOMO_REMITTANCE_KEY || env.MOMO_API_KEY);
-
-  const authString = (env.MOMO_API_USER && env.MOMO_API_KEY)
-    ? `${env.MOMO_API_USER}:${env.MOMO_API_KEY}`
-    : (rawKey || 'c6aa9738-7e6b-4de5-ad8c-947fbdee032f:07069f088b8c4e48ade327c18289609a');
+  const apiUser = env.MOMO_API_USER || 'c6aa9738-7e6b-4de5-ad8c-947fbdee032f';
+  const apiKey = env.MOMO_API_KEY || '07069f088b8c4e48ade327c18289609a';
+  const authString = `${apiUser}:${apiKey}`;
 
   const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
+  const targetEnv = env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica';
 
   const res = await fetch(`${baseUrl}/${product}/token/`, {
     method: 'POST',
     headers: {
       'Authorization': `Basic ${btoa(authString)}`,
-      'Ocp-Apim-Subscription-Key': subKey || 'dbb663a2429e4d9ca84dbbcbe2bb59e6',
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'Ocp-Apim-Subscription-Key': subKey,
+      'X-Target-Environment': targetEnv,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
   });
@@ -124,7 +121,7 @@ export async function getAccountBalance(env, product = 'collection') {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -151,7 +148,7 @@ export async function requestToPay(env, momoUserId, amount, referenceId = genera
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
       'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
@@ -183,7 +180,7 @@ export async function checkRequestToPayStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -210,7 +207,7 @@ export async function disburseLoan(env, momoUserId, amount, referenceId = genera
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
       'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
@@ -242,7 +239,7 @@ export async function checkTransferStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -264,7 +261,7 @@ export async function checkAccountHolderActive(env, phone, product = 'disburseme
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -290,7 +287,7 @@ export async function getBasicUserInfo(env, phone) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': env.MOMO_ENV || 'mtnsouthafrica',
+      'X-Target-Environment': env.MOMO_ENV || env.Target_Environment || 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
