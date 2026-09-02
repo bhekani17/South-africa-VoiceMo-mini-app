@@ -39,6 +39,27 @@ export function generateReferenceId() {
 }
 
 /**
+ * Decode the MTN MoMo Mini App JWT token and extract the MSISDN.
+ * The token is provided by the MoMo SDK automatically when the mini app opens.
+ * MTN places the MSISDN in the payload under msisdn, sub, or phone_number.
+ * Returns the formatted MSISDN string, or null if the token is missing/malformed.
+ */
+export function decodeMiniAppToken(token) {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const pad = parts[1].length % 4;
+    const padded = pad ? parts[1] + '='.repeat(4 - pad) : parts[1];
+    const payload = JSON.parse(atob(padded.replace(/-/g, '+').replace(/_/g, '/')));
+    const raw = payload.msisdn || payload.sub || payload.phone_number || payload.phoneNumber;
+    return raw ? formatMsisdn(String(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Handles API responses according to the MTN MoMo specification
  */
 async function handleResponse(res) {
@@ -87,7 +108,7 @@ export async function getAccessToken(env, product = 'collection') {
   const authString = `${apiUser}:${apiKey}`;
 
   const baseUrl = (env.MOMO_BASE_URL || 'https://proxy.momoapi.mtn.com').replace(/\/+$/, '');
-  const targetEnv = 'mtnuganda';
+  const targetEnv = 'mtnsouthafrica';
 
   const res = await fetch(`${baseUrl}/${product}/token/`, {
     method: 'POST',
@@ -121,7 +142,7 @@ export async function getAccountBalance(env, product = 'collection') {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -148,9 +169,9 @@ export async function requestToPay(env, momoUserId, amount, referenceId = genera
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
-      'X-Callback-Url': callbackUrl,
+      // 'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -180,7 +201,7 @@ export async function checkRequestToPayStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -207,9 +228,9 @@ export async function disburseLoan(env, momoUserId, amount, referenceId = genera
     headers: {
       'Authorization': `Bearer ${token}`,
       'X-Reference-Id': referenceId,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
-      'X-Callback-Url': callbackUrl,
+      // 'X-Callback-Url': callbackUrl,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -239,7 +260,7 @@ export async function checkTransferStatus(env, referenceId) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });
@@ -262,7 +283,7 @@ export async function checkAccountHolderActive(env, phone, product = 'collection
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'X-Target-Environment': 'mtnuganda',
+        'X-Target-Environment': 'mtnsouthafrica',
         'Ocp-Apim-Subscription-Key': subKey,
       },
     });
@@ -295,7 +316,7 @@ export async function getBasicUserInfo(env, phone) {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,
-      'X-Target-Environment': 'mtnuganda',
+      'X-Target-Environment': 'mtnsouthafrica',
       'Ocp-Apim-Subscription-Key': subKey,
     },
   });

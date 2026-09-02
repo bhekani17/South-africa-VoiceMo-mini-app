@@ -15,6 +15,37 @@ export async function createUser(db, momoUserId, phoneNumber) {
   return { id, momo_user_id: momoUserId, phone_number: phoneNumber, kyc_tier: 'basic', status: 'active', created_at: now };
 }
 
+/**
+ * Create or update a user whose identity comes from MoMo.
+ * MoMo is the identity provider — no PIN or password stored here.
+ * KYC tier is set to 'verified' because MTN has already KYC'd the account.
+ */
+export async function upsertMomoUser(db, formattedPhone, profile = {}) {
+  const now = new Date().toISOString();
+  const existing = await getUserByMomoId(db, formattedPhone);
+
+  if (existing) {
+    if (profile.full_name) {
+      await db
+        .prepare(`UPDATE users SET full_name = ?, kyc_tier = 'verified', updated_at = ? WHERE momo_user_id = ?`)
+        .bind(profile.full_name, now, formattedPhone)
+        .run();
+    }
+    return getUserByMomoId(db, formattedPhone);
+  }
+
+  const id = ulid();
+  await db
+    .prepare(
+      `INSERT INTO users (id, momo_user_id, phone_number, full_name, kyc_tier, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'verified', 'active', ?, ?)`
+    )
+    .bind(id, formattedPhone, formattedPhone, profile.full_name || null, now, now)
+    .run();
+
+  return { id, momo_user_id: formattedPhone, phone_number: formattedPhone, full_name: profile.full_name || null, kyc_tier: 'verified', status: 'active', created_at: now };
+}
+
 export async function getUserByMomoId(db, momoUserId) {
   return db
     .prepare('SELECT * FROM users WHERE momo_user_id = ?')
@@ -38,33 +69,5 @@ export async function getAllActiveUsers(db) {
     .prepare(`SELECT id FROM users WHERE status = 'active'`)
     .all();
   return (r.results || []).map(row => row.id);
-}
-
-export async function registerUser(db, momoUserId, phoneNumber, fullName, saId, pin) {
-  const id = ulid();
-  const now = new Date().toISOString();
-
-  await db
-    .prepare(
-      `INSERT INTO users (id, momo_user_id, phone_number, full_name, sa_id, pin, kyc_tier, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'basic', 'active', ?, ?)`
-    )
-    .bind(id, momoUserId, phoneNumber || null, fullName || null, saId || null, pin || null, now, now)
-    .run();
-
-  return { id, momo_user_id: momoUserId, phone_number: phoneNumber, full_name: fullName, sa_id: saId, kyc_tier: 'basic', status: 'active', created_at: now };
-}
-
-export async function getUserByPhone(db, phoneNumber) {
-  if (!phoneNumber) return null;
-  const digitsOnly = String(phoneNumber).replace(/\D/g, '');
-  const local = digitsOnly.startsWith('27') ? '0' + digitsOnly.substring(2) : digitsOnly;
-  const intlWithPlus = digitsOnly.startsWith('27') ? '+' + digitsOnly : (digitsOnly.startsWith('0') ? '+27' + digitsOnly.substring(1) : '+27' + digitsOnly);
-  const intlNoPlus = intlWithPlus.replace('+', '');
-
-  return db
-    .prepare('SELECT * FROM users WHERE phone_number = ? OR phone_number = ? OR phone_number = ? OR phone_number = ? LIMIT 1')
-    .bind(phoneNumber, local, intlWithPlus, intlNoPlus)
-    .first();
 }
 

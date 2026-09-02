@@ -1,8 +1,8 @@
-import { checkAccountHolderActive } from './backend/src/services/momoApiClient.js';
+import { getBasicUserInfo } from './backend/src/services/momoApiClient.js';
 (async () => {
   try {
-    const active = await checkAccountHolderActive({}, '+27830000000', 'disbursement');
-    console.log("ACTIVE", active);
+    const info = await getBasicUserInfo({}, '27830000000');
+    console.log("INFO", info);
   } catch (e) {
     console.error("ERROR", e);
   }

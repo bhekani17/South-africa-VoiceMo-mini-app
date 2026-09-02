@@ -5,7 +5,7 @@ import { openapiDocument } from './docs/openapi.js';
 
 // Controllers
 import { handleCollectionWebhook, handleDisbursementWebhook } from './controllers/webhookController.js';
-import { momoSSOLogin, syncMomoHistory, getUserSummary , deleteUser, login, register } from './controllers/userController.js';
+import { momoSSOLogin, syncMomoHistory, getUserSummary, deleteUser } from './controllers/userController.js';
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
 import { getAiCoachFeedback } from './controllers/aiCoachController.js';
 import { getScore, getLoanEligibilityPreview } from './controllers/scoreController.js';
@@ -16,6 +16,7 @@ import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 
 import { sendMoneyTransfer, requestPayment, getTransferStatus } from './controllers/transferController.js';
+import { verifySessionToken, getBearerToken } from './lib/auth.js';
 
 const router = new Hono();
 
@@ -27,6 +28,21 @@ router.use('*', cors({
 }));
 
 router.options('*', (c) => c.text('', 204));
+
+// Protect all /v1/users/* and /v1/loans/* routes with a valid session token.
+// Registered after CORS so preflight OPTIONS requests are never blocked.
+// The SSO, webhook, health, docs, and system-job routes are intentionally excluded.
+async function requireSession(c, next) {
+  const token = getBearerToken(c.req.raw);
+  const secret = c.env.JWT_SECRET || 'voicemo-dev-secret-change-in-prod';
+  const payload = await verifySessionToken(token, secret);
+  if (!payload) return c.json({ error: 'UNAUTHORIZED', message: 'Valid session token required' }, 401);
+  c.set('sessionUser', payload);
+  return next();
+}
+
+router.use('/v1/users/*', requireSession);
+router.use('/v1/loans/*', requireSession);
 
 // ── Health ──────────────────────────────────────────────
 router.get('/', c => c.json({ service: 'MoMo Credit Mini-App API', version: '2.0.0', status: 'ok' }));
@@ -44,9 +60,8 @@ router.get('/openapi.json', c => c.json(openapiDocument));
 
 
 // ── 1. Mini-App Single Sign-On (SSO) & Data Sync ────────
+// Auth is entirely delegated to MoMo — the mini app SDK provides the token.
 router.post('/v1/auth/momo-sso',               momoSSOLogin);
-router.post('/v1/auth/login',                  login);
-router.post('/v1/auth/register',               register);
 router.post('/v1/users/:userId/sync-history',  syncMomoHistory);
 router.get('/v1/users/:userId/summary',        getUserSummary);
 router.delete('/v1/users/:userId/account', deleteUser);
