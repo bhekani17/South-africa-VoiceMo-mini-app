@@ -189,12 +189,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isSelected ? MoMoColors.yellow : MoMoColors.surfaceLight,
+                color: isSelected ? MoMoColors.teal : MoMoColors.tealLight,
                 shape: BoxShape.circle,
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: MoMoColors.yellow.withOpacity(0.35),
+                          color: MoMoColors.teal.withOpacity(0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         )
@@ -203,7 +203,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? MoMoColors.textDark : MoMoColors.yellow,
+                color: isSelected ? Colors.white : MoMoColors.teal,
                 size: 20,
               ),
             ),
@@ -213,7 +213,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
+                color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
               ),
             ),
           ],
@@ -231,7 +231,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           children: [
             Icon(
               icon,
-              color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
+              color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
               size: 22,
             ),
             const SizedBox(height: 3),
@@ -240,7 +240,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
+                color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
               ),
             ),
           ],

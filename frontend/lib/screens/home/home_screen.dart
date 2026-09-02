@@ -5,6 +5,9 @@ import '../../state/app_state.dart';
 import '../../widgets/clear_score_circle_hero.dart';
 import '../../widgets/ai_advisor_home_banner.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
+import '../../widgets/mocredit_logo.dart';
+import '../../widgets/cumulative_tier_benefits_widget.dart';
+import '../../widgets/financial_journey_card.dart';
 import '../../models/credit_purchase_model.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -273,38 +276,21 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 26,
-                height: 26,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: MoMoColors.yellow,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Text(
-                'MOCREDIT',
-                style: TextStyle(
-                  color: MoMoColors.textDark,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 0.8,
+        title: const MoCreditLogo(size: 26, isDark: true),
+        centerTitle: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_none_rounded, color: MoMoColors.textPrimary),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('All MoCredit notifications are up to date.'),
+                  backgroundColor: MoMoColors.teal,
                 ),
-              ),
-            ),
-          ],
-        ),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -352,11 +338,22 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 2. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
+            // 2. UNLOCKED FOR YOU (Hierarchical Cumulative Tiers)
+            CumulativeTierBenefitsWidget(
+              currentTier: tier,
+              currentScore: score,
+            ),
+            const SizedBox(height: 16),
+
+            // 3. Your Financial Journey (Understand -> Improve -> Unlock -> Grow)
+            const FinancialJourneyCard(),
+            const SizedBox(height: 16),
+
+            // 4. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
             const AiAdvisorHomeBanner(),
             const SizedBox(height: 16),
 
-            // 3. MoMo Wallet Balance Card (yellow gradient = all text dark)
+            // 5. MoMo Wallet Balance Card (yellow gradient = all text dark)
             Container(
               decoration: MoMoTheme.walletCardDecoration,
               padding: const EdgeInsets.all(18),

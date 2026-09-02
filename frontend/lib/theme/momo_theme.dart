@@ -1,33 +1,44 @@
 import 'package:flutter/material.dart';
 
 class MoMoColors {
-  // MTN MoMo Brand
-  static const Color yellow = Color(0xFFFFCC00);
-  static const Color yellowLight = Color(0xFFFFF3B0);
-  static const Color yellowDark = Color(0xFFE5B800);
+  // Official MoCredit Brand Colors (from Brand Identity)
+  static const Color teal        = Color(0xFF008B8F);   // Brand Primary Teal (#008B8F)
+  static const Color tealAccent  = Color(0xFF00C2CB);   // Bright Cyan Accent (#00C2CB)
+  static const Color tealLight   = Color(0xFFE6F7F7);   // Teal Tint
+  static const Color tealDark    = Color(0xFF006D70);   // Dark Teal
 
-  // Light Backgrounds & Surfaces (MTN MoMo white style)
-  static const Color navyBackground = Color(0xFFFFFFFF);   // White app background
-  static const Color navyDeep       = Color(0xFFF0F2F5);   // Section backgrounds
-  static const Color cardNavy       = Color(0xFFF8F9FB);   // Cards
-  static const Color surfaceLight   = Color(0xFFEFF1F5);   // Input fills / pressed states
-  static const Color borderSubtle   = Color(0xFFE2E6ED);   // Dividers / borders
+  static const Color yellow      = Color(0xFFFFD100);   // MTN & MoCredit Yellow (#FFD100)
+  static const Color yellowLight = Color(0xFFFFFBE6);   // Warm Yellow Tint
+  static const Color yellowDark  = Color(0xFFE5BC00);   // Dark Gold
 
-  // Text Colors (dark on white)
-  static const Color textPrimary   = Color(0xFF111827);    // Near-black headlines
-  static const Color textSecondary = Color(0xFF6B7280);    // Sub-labels
-  static const Color textMuted     = Color(0xFF9CA3AF);    // Captions
-  static const Color textDark      = Color(0xFF111827);    // Alias for onYellow
+  static const Color darkNavy    = Color(0xFF041B26);   // Brand Deep Navy (#041B26)
+  static const Color petrolDark  = Color(0xFF06212D);   // Hero Card Deep Teal-Navy
+  static const Color petrolCard  = Color(0xFF092C3D);   // Hero Surface
 
-  // Tier Colors
-  static const Color bronze      = Color(0xFFD97706);
-  static const Color bronzeLight = Color(0xFFFDE68A);
-  static const Color silver      = Color(0xFF94A3B8);
-  static const Color silverLight = Color(0xFFE2E8F0);
-  static const Color gold        = Color(0xFFF59E0B);
-  static const Color goldLight   = Color(0xFFFEF3C7);
-  static const Color platinum    = Color(0xFF0891B2);
-  static const Color platinumLight = Color(0xFFCFFAFE);
+  // Crisp White Surfaces & Backgrounds
+  static const Color navyBackground = Color(0xFFFFFFFF); // Clean White Background
+  static const Color navyDeep       = Color(0xFFF8FAFC); // Clean Off-White Background
+  static const Color cardNavy       = Color(0xFFFFFFFF); // Pure White Cards
+  static const Color surfaceLight   = Color(0xFFF1F5F9); // Light Gray Input / Pills
+  static const Color borderSubtle   = Color(0xFFE2E8F0); // Subtle Border
+
+  // Typography Tokens
+  static const Color textPrimary   = Color(0xFF0F172A);  // Deep Slate (#0F172A)
+  static const Color textSecondary = Color(0xFF64748B);  // Muted Slate (#64748B)
+  static const Color textMuted     = Color(0xFF94A3B8);  // Caption Slate
+  static const Color textDark      = Color(0xFF041B26);  // Deep Dark
+
+  // Hierarchical Tier Colors
+  static const Color tier1Start   = Color(0xFF008B8F);  // Tier 1: START (Teal)
+  static const Color tier2Grow    = Color(0xFF0284C7);  // Tier 2: GROW (Sky/Blue)
+  static const Color tier3Thrive  = Color(0xFFFFD100);  // Tier 3: THRIVE (MTN Yellow/Gold)
+  static const Color tier4Prime   = Color(0xFF8B5CF6);  // Tier 4: PRIME (Royal Purple/Violet)
+
+  // Legacy aliases
+  static const Color bronze   = Color(0xFF008B8F);
+  static const Color silver   = Color(0xFF0284C7);
+  static const Color gold     = Color(0xFFFFD100);
+  static const Color platinum = Color(0xFF8B5CF6);
 
   // Functional Accents
   static const Color success      = Color(0xFF10B981);
@@ -35,7 +46,7 @@ class MoMoColors {
   static const Color warning      = Color(0xFFF59E0B);
   static const Color danger       = Color(0xFFEF4444);
   static const Color error        = Color(0xFFEF4444);
-  static const Color info         = Color(0xFF3B82F6);
+  static const Color info         = Color(0xFF008B8F);
   static const Color purple       = Color(0xFF8B5CF6);
 }
 
