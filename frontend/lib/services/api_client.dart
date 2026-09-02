@@ -135,11 +135,26 @@ class ApiClient {
     return _get('/v1/users/$userId/loans', label: 'Get User Loans');
   }
 
-  static Future<Map<String, dynamic>> applyLoan(String userId, double amount) async {
+  static Future<Map<String, dynamic>> applyLoan(
+    String userId,
+    double amount, {
+    String? productType,
+    String? merchantPhone,
+    String? merchantName,
+    String? note,
+  }) async {
     return _post(
       '/v1/loans/apply',
-      body: {'user_id': userId, 'amount': amount},
-      label: 'Apply for Loan',
+      body: {
+        'user_id': userId,
+        'amount': amount,
+        if (productType != null) 'product_type': productType,
+        if (merchantPhone != null) 'merchant_phone': merchantPhone,
+        if (merchantName != null) 'merchant_name': merchantName,
+        if (note != null) 'note': note,
+      },
+      label: 'Apply for Loan / Advance',
+      isMomoApi: true,
     );
   }
 

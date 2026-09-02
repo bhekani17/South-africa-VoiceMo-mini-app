@@ -17,10 +17,10 @@ export function clamp01(v) {
 }
 
 export function tierForScore(score) {
-  if (score >= 800) return 'platinum';
-  if (score >= 600) return 'gold';
-  if (score >= 400) return 'silver';
-  return 'bronze';
+  if (score >= 800) return 'prime';
+  if (score >= 600) return 'thrive';
+  if (score >= 400) return 'grow';
+  return 'start';
 }
 
 export function ulid() {

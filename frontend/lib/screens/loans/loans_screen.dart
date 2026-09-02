@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../theme/momo_theme.dart';
 import '../../state/app_state.dart';
+import '../../models/credit_score_model.dart';
+import '../../models/loan_offer_model.dart';
 import '../../models/credit_purchase_model.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
+import '../../widgets/product_advance_sheet.dart';
 
 class LoansScreen extends StatefulWidget {
   const LoansScreen({super.key});
@@ -213,9 +216,134 @@ class _LoansScreenState extends State<LoansScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 24),
+
+            // 2. MoCredit Tiered Advances Catalog
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'MoCredit Tiered Advances',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Airtime, MoMo Move & Merchant Financing',
+                      style: TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: tier.primaryColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    tier.name,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: tier.primaryColor),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            ...LoanProductDef.allProducts.map((product) {
+              final bool isUnlocked = (product.requiredTier == TierType.start) ||
+                  (product.requiredTier == TierType.grow && (tier.type == TierType.grow || tier.type == TierType.thrive || tier.type == TierType.prime)) ||
+                  (product.requiredTier == TierType.thrive && (tier.type == TierType.thrive || tier.type == TierType.prime)) ||
+                  (product.requiredTier == TierType.prime && tier.type == TierType.prime);
+
+              return GestureDetector(
+                onTap: () => ProductAdvanceSheet.show(context, product),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: MoMoColors.cardNavy,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isUnlocked ? product.themeColor.withOpacity(0.35) : MoMoColors.borderSubtle,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: isUnlocked ? product.themeColor.withOpacity(0.15) : MoMoColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          product.icon,
+                          color: isUnlocked ? product.themeColor : MoMoColors.textMuted,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  product.title,
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: product.themeColor.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    product.categoryTag,
+                                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: product.themeColor),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              product.description,
+                              style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Up to ${_currencyFormat.format(product.maxAmount)} • ${product.fulfilmentNote}',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: isUnlocked ? MoMoColors.yellow : MoMoColors.textMuted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        isUnlocked ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                        color: isUnlocked ? product.themeColor : MoMoColors.textMuted,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+
             const SizedBox(height: 20),
 
-            // 2. Spending Shortcuts Grid
+            // 3. Spending Shortcuts Grid
             const Text(
               'Spend Your Credit Limit',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),

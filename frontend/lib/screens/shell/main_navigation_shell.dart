@@ -147,27 +147,28 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     );
 
     return Material(
-      color: const Color(0xFF1E1E1E),
-      child: Row(
+      color: MoMoColors.navyBackground,
+      child: Stack(
         children: [
-          Expanded(
-            child: ClipRect(
-              child: mainApp,
-            ),
-          ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            width: _isDevPanelOpen ? 320 : 0,
-            child: ClipRect(
-              child: OverflowBox(
-                minWidth: 320,
-                maxWidth: 320,
-                alignment: Alignment.centerLeft,
-                child: DevLogPanel(
-                  onClose: _toggleDevPanel,
+          mainApp,
+          if (_isDevPanelOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _toggleDevPanel,
+                child: Container(
+                  color: Colors.black54,
                 ),
               ),
+            ),
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+            top: 0,
+            bottom: 0,
+            right: _isDevPanelOpen ? 0 : -330,
+            width: 320,
+            child: DevLogPanel(
+              onClose: _toggleDevPanel,
             ),
           ),
         ],

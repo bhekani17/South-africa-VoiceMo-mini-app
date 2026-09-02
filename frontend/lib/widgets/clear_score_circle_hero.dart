@@ -353,14 +353,14 @@ class _ClearScoreCircleHeroState extends State<ClearScoreCircleHero> with Single
 
   String _getTierRatingLabel(TierType type) {
     switch (type) {
-      case TierType.bronze:
-        return 'BUILDING HISTORY';
-      case TierType.silver:
-        return 'FAIR • GOOD START';
-      case TierType.gold:
-        return 'VERY GOOD';
-      case TierType.platinum:
-        return 'EXCELLENT • PRIME';
+      case TierType.start:
+        return 'TIER 1 • START';
+      case TierType.grow:
+        return 'TIER 2 • GROW';
+      case TierType.thrive:
+        return 'TIER 3 • THRIVE';
+      case TierType.prime:
+        return 'TIER 4 • PRIME';
     }
   }
 }

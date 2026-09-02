@@ -7,11 +7,16 @@ import { errorResponse, NotFoundError } from '../lib/errors.js';
 export async function applyForLoan(c) {
   try {
     const body = await c.req.json();
-    const { user_id, amount } = body;
+    const { user_id, amount, product_type, merchant_phone, merchant_name, note } = body;
     if (!user_id || !amount) return c.json({ error: 'MISSING_FIELDS', message: 'user_id and amount required' }, 400);
 
-    // decisionEngine handles eligibility, creates the loan record, disburses via MoMo, and marks it disbursed
-    const result = await evaluateLoanApplication(c.env.DB, c.env, user_id, parseFloat(amount));
+    // decisionEngine handles 4-tier routing, underwriting, MoMo Collections vs Disbursements, and queues
+    const result = await evaluateLoanApplication(c.env.DB, c.env, user_id, parseFloat(amount), {
+      productType: product_type,
+      merchantPhone: merchant_phone,
+      merchantName: merchant_name,
+      note,
+    });
     return c.json(result, 201);
   } catch (err) {
     return errorResponse(c, err);

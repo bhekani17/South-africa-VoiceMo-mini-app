@@ -52,8 +52,8 @@ export async function getAiCoachFeedback(c) {
     const ai = new GoogleGenAI({ apiKey: c.env.GEMINI_API_KEY });
 
     const systemPrompt = `You are MoMo AI Financial Advisor — a personalized credit coach for South African MoMo mobile money users.
-You help users improve their MoMo Credit Score (0–1000), understand their tier (Bronze/Silver/Gold/Platinum), and make smart financial decisions.
-South African context: Spaza shops, stokvels, Eskom prepaid electricity, RSA Retail Savings Bonds, Satrix Top 40 ETF, SARS tax compliance.
+You help users improve their MoMo Credit Score (0–1000), understand their tier (Tier 1: START, Tier 2: GROW, Tier 3: THRIVE, Tier 4: PRIME), and make smart financial decisions.
+South African context: Spaza shops, stokvels, Eskom prepaid electricity, MoMo Move transit, airtime/data advances, RSA Retail Savings Bonds, Satrix Top 40 ETF.
 
 User profile: ${financialContext}
 
@@ -99,6 +99,8 @@ function buildFallbackAdvice(score, tier, query) {
   if (q.includes('invest') || q.includes('bond') || q.includes('stokvel')) {
     return `Top South African investments to start today: RSA Retail Savings Bonds at 9.75% p.a. are Treasury-guaranteed (minimum R500). The Satrix Top 40 ETF gives JSE equity exposure from R100. Each also boosts your Credit Stability factor immediately.`;
   }
-  const pointsNeeded = Math.max(0, (tier === 'bronze' ? 400 : tier === 'silver' ? 600 : tier === 'gold' ? 800 : 1000) - score);
-  return `Your ${tier} score of ${score}/1000 is your financial identity on MoMo. Top actions: complete KYC verification (+20 pts instantly), maintain daily wallet activity, pay bills via MoMo, and repay active loans on time (+35 pts each). You need ${pointsNeeded} more points to reach the next tier.`;
+  const normTier = (tier || 'start').toLowerCase();
+  const nextTarget = (normTier === 'start' || normTier === 'bronze') ? 400 : (normTier === 'grow' || normTier === 'silver') ? 600 : (normTier === 'thrive' || normTier === 'gold') ? 800 : 1000;
+  const pointsNeeded = Math.max(0, nextTarget - score);
+  return `Your ${normTier.toUpperCase()} score of ${score}/1000 is your financial identity on MoMo. Top actions: complete KYC verification (+20 pts instantly), maintain daily wallet activity, pay bills via MoMo, and repay active loans on time (+35 pts each). You need ${pointsNeeded} more points to reach the next tier.`;
 }

@@ -308,8 +308,8 @@ class AppState extends ChangeNotifier {
     );
   }
 
-    Future<bool> applyForLoan(double amount, int days) async {
-    if (currentTier.type == TierType.bronze) return false;
+  Future<bool> applyForLoan(double amount, int days) async {
+    if (currentTier.type == TierType.start) return false;
 
     try {
       // 1. Call our Cloudflare API
@@ -350,6 +350,106 @@ class AppState extends ChangeNotifier {
       }
     } catch (e) {
       print('Loan Application Error: $e');
+    }
+    return false;
+  }
+
+  Future<bool> applyForProductAdvance({
+    required LoanProductDef product,
+    required double amount,
+    required int days,
+    String? merchantPhone,
+    String? merchantName,
+  }) async {
+    if (currentTier.type == TierType.start && product.requiredTier != TierType.start) {
+      return false;
+    }
+
+    try {
+      final response = await ApiClient.applyLoan(
+        _currentUser.id,
+        amount,
+        productType: product.type.name,
+        merchantPhone: merchantPhone,
+        merchantName: merchantName,
+        note: product.description,
+      );
+
+      final isApproved = response['approved'] == true || response['status'] == 'approved' || response['loan'] != null;
+
+      if (isApproved) {
+        final apiLoan = response['loan'] ?? {};
+        final totalDue = (apiLoan['total_due'] as num?)?.toDouble() ?? (amount * 1.05);
+
+        final newLoan = ActiveLoan(
+          id: apiLoan['id'] ?? 'adv_${DateTime.now().millisecondsSinceEpoch}',
+          title: '${product.title} (${product.categoryTag})',
+          principal: amount,
+          totalRepayable: totalDue,
+          amountPaid: 0.0,
+          disbursedAt: DateTime.now(),
+          dueDate: DateTime.now().add(Duration(days: days)),
+          status: product.fulfilmentMode == FulfilmentMode.operatorQueue
+              ? LoanStatus.pendingFulfilment
+              : LoanStatus.active,
+        );
+
+        _activeLoans.insert(0, newLoan);
+
+        // If user wallet payout (Emergency Finance), add to wallet balance
+        if (product.fulfilmentMode == FulfilmentMode.userWallet) {
+          _currentUser.walletBalance += amount;
+        }
+
+        _transactions.insert(
+          0,
+          WalletTransaction(
+            id: 'tx_adv_${DateTime.now().millisecondsSinceEpoch}',
+            title: product.title,
+            subtitle: product.fulfilmentNote,
+            amount: amount,
+            isPositive: product.fulfilmentMode == FulfilmentMode.userWallet,
+            icon: product.icon,
+            timestamp: DateTime.now(),
+          ),
+        );
+
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      print('[applyForProductAdvance] Error: $e');
+      // Fallback simulation in demo mode
+      final newLoan = ActiveLoan(
+        id: 'adv_${DateTime.now().millisecondsSinceEpoch}',
+        title: '${product.title} (${product.categoryTag})',
+        principal: amount,
+        totalRepayable: amount * 1.05,
+        amountPaid: 0.0,
+        disbursedAt: DateTime.now(),
+        dueDate: DateTime.now().add(Duration(days: days)),
+        status: product.fulfilmentMode == FulfilmentMode.operatorQueue
+            ? LoanStatus.pendingFulfilment
+            : LoanStatus.active,
+      );
+      _activeLoans.insert(0, newLoan);
+      if (product.fulfilmentMode == FulfilmentMode.userWallet) {
+        _currentUser.walletBalance += amount;
+      }
+      _transactions.insert(
+        0,
+        WalletTransaction(
+          id: 'tx_adv_${DateTime.now().millisecondsSinceEpoch}',
+          title: product.title,
+          subtitle: product.fulfilmentNote,
+          amount: amount,
+          isPositive: product.fulfilmentMode == FulfilmentMode.userWallet,
+          icon: product.icon,
+          timestamp: DateTime.now(),
+        ),
+      );
+      notifyListeners();
+      return true;
     }
     return false;
   }

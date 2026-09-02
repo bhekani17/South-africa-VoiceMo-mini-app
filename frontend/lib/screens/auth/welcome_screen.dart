@@ -10,11 +10,11 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: MoMoColors.navyBackground,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
           child: Column(
             children: [
-              const Spacer(),
+              const SizedBox(height: 16),
               // MOCREDIT Brand Emblem
               SizedBox(
                 width: 100,
@@ -105,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                 title: 'FICA Verified & Secure',
                 subtitle: 'Bank-grade South African compliance and consumer data protection.',
               ),
-              const Spacer(),
+              const SizedBox(height: 28),
               // CTA Buttons
               SizedBox(
                 width: double.infinity,

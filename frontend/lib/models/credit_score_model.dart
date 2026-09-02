@@ -2,15 +2,22 @@ import 'package:flutter/material.dart';
 import '../theme/momo_theme.dart';
 
 enum TierType {
-  bronze,
-  silver,
-  gold,
-  platinum,
+  start,
+  grow,
+  thrive,
+  prime;
+
+  // Backward compatibility getters
+  static TierType get bronze => TierType.start;
+  static TierType get silver => TierType.grow;
+  static TierType get gold => TierType.thrive;
+  static TierType get platinum => TierType.prime;
 }
 
 class CreditTier {
   final TierType type;
   final String name;
+  final String tierLevel;
   final int minScore;
   final int maxScore;
   final Color primaryColor;
@@ -23,6 +30,7 @@ class CreditTier {
   const CreditTier({
     required this.type,
     required this.name,
+    this.tierLevel = 'Tier 1',
     required this.minScore,
     required this.maxScore,
     required this.primaryColor,
@@ -34,93 +42,102 @@ class CreditTier {
   });
 
   String get maxLoanLimitFormatted => 'R ${maxLoanLimit.toStringAsFixed(0)}';
+  String get fullTitle => '$tierLevel — $name';
 
-  static const CreditTier bronze = CreditTier(
-    type: TierType.bronze,
-    name: 'Bronze',
+  static const CreditTier start = CreditTier(
+    type: TierType.start,
+    name: 'START',
+    tierLevel: 'Tier 1',
     minScore: 0,
-    maxScore: 400,
+    maxScore: 399,
     primaryColor: MoMoColors.bronze,
     badgeBg: Color(0xFF451A03),
-    loanAccessDescription: 'Building transaction footprint to unlock Available to Spend credit limit',
+    loanAccessDescription: 'Credit health assessment, score, recommendations & tier calculation',
     maxLoanLimit: 0,
     minInterestRate: 0.0,
     perks: [
-      'Free MoMo P2P Transfers & Payments',
-      'AI Financial Health Coach & Spending Tracker',
-      'Score Booster Checklist to unlock Spend Credit',
+      'Credit Health Assessment & 0–1000 Score',
+      'AI Financial Health Coach & Spending Insights',
+      'Score Booster Checklist to unlock Tier 2 GROW',
     ],
   );
 
-  static const CreditTier silver = CreditTier(
-    type: TierType.silver,
-    name: 'Silver',
-    minScore: 401,
-    maxScore: 650,
+  static const CreditTier grow = CreditTier(
+    type: TierType.grow,
+    name: 'GROW',
+    tierLevel: 'Tier 2',
+    minScore: 400,
+    maxScore: 599,
     primaryColor: MoMoColors.silver,
     badgeBg: Color(0xFF334155),
-    loanAccessDescription: 'Up to R1,500 Available to Spend at Spaza shops, groceries & bills',
-    maxLoanLimit: 1500,
+    loanAccessDescription: 'Airtime & Data advances with shared MoMo Collections repayment',
+    maxLoanLimit: 500,
     minInterestRate: 0.0,
     perks: [
-      'R1,500 Available to Spend on goods & bills',
-      '0% Interest when settled within 14 days',
-      'Direct checkout at verified Spaza merchants',
+      'Airtime Advance & Data Advance',
+      'Approved by MoCredit • Operator Fulfilment',
+      'Shared Repayment Flow via MoMo Collections',
     ],
   );
 
-  static const CreditTier gold = CreditTier(
-    type: TierType.gold,
-    name: 'Gold',
-    minScore: 651,
-    maxScore: 850,
+  static const CreditTier thrive = CreditTier(
+    type: TierType.thrive,
+    name: 'THRIVE',
+    tierLevel: 'Tier 3',
+    minScore: 600,
+    maxScore: 799,
     primaryColor: MoMoColors.gold,
     badgeBg: Color(0xFF451A03),
-    loanAccessDescription: 'Up to R5,000 Available to Spend with 0% 14-day grace period',
-    maxLoanLimit: 5000,
+    loanAccessDescription: 'MoMo Move transport advance & Emergency Finance via MoMo Disbursements',
+    maxLoanLimit: 3000,
     minInterestRate: 0.0,
     perks: [
-      'R5,000 Available to Spend immediately',
-      '14-Day 0% interest on Spaza & retail checkout',
-      'Overdraft protection for Eskom power & bills',
-      'Zero application delay — ready in wallet',
+      'MoMo Move (Taxi & Transit Merchant Disbursements)',
+      'Emergency Finance (Direct Cash to MoMo Wallet)',
+      'Instant MTN MoMo Disbursement Transfer',
     ],
   );
 
-  static const CreditTier platinum = CreditTier(
-    type: TierType.platinum,
-    name: 'Platinum',
-    minScore: 851,
+  static const CreditTier prime = CreditTier(
+    type: TierType.prime,
+    name: 'PRIME',
+    tierLevel: 'Tier 4',
+    minScore: 800,
     maxScore: 1000,
     primaryColor: MoMoColors.platinum,
     badgeBg: Color(0xFF083344),
-    loanAccessDescription: 'VIP R15,000 Available to Spend across all merchants & services',
-    maxLoanLimit: 15000,
+    loanAccessDescription: 'Device Finance & Merchant Capital via MoMo Disbursements + Partner Offers',
+    maxLoanLimit: 10000,
     minInterestRate: 0.0,
     perks: [
-      'R15,000 VIP Available to Spend limit',
-      'Priority 0% 14-day BNPL merchant checkout',
-      'Instant Eskom power & utility overdraft',
-      'High-yield investment credit score booster',
+      'Device Finance (Smartphones & Laptops paid to supplier)',
+      'Merchant & Spaza Finance (Wholesale inventory paid to supplier)',
+      'Partner Layer BNPL offers & Priority Underwriting',
     ],
   );
 
+  // Backward compatibility getters
+  static CreditTier get bronze => start;
+  static CreditTier get silver => grow;
+  static CreditTier get gold => thrive;
+  static CreditTier get platinum => prime;
+
   static CreditTier fromScore(int score) {
-    if (score <= 400) return bronze;
-    if (score <= 650) return silver;
-    if (score <= 850) return gold;
-    return platinum;
+    if (score <= 399) return start;
+    if (score <= 599) return grow;
+    if (score <= 799) return thrive;
+    return prime;
   }
 
   CreditTier? get nextTier {
     switch (type) {
-      case TierType.bronze:
-        return silver;
-      case TierType.silver:
-        return gold;
-      case TierType.gold:
-        return platinum;
-      case TierType.platinum:
+      case TierType.start:
+        return grow;
+      case TierType.grow:
+        return thrive;
+      case TierType.thrive:
+        return prime;
+      case TierType.prime:
         return null;
     }
   }

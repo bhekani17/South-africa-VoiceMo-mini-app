@@ -113,13 +113,13 @@ class TierBadge extends StatelessWidget {
 
   IconData _getIcon(TierType type) {
     switch (type) {
-      case TierType.bronze:
+      case TierType.start:
         return Icons.shield_outlined;
-      case TierType.silver:
-        return Icons.verified_rounded;
-      case TierType.gold:
-        return Icons.workspace_premium_rounded;
-      case TierType.platinum:
+      case TierType.grow:
+        return Icons.trending_up_rounded;
+      case TierType.thrive:
+        return Icons.bolt_rounded;
+      case TierType.prime:
         return Icons.diamond_rounded;
     }
   }

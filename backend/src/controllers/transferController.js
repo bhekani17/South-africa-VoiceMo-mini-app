@@ -23,8 +23,18 @@ export async function sendMoneyTransfer(c) {
     const formattedPhone = formatMsisdn(recipient_phone);
     const transferNote = note || `Transfer to ${recipient_name || formattedPhone}`;
 
-    // Call live MTN MoMo Disbursement API
-    const momoResult = await disburseLoan(c.env, formattedPhone, transferAmount, referenceId, transferNote);
+    // Call live MTN MoMo Disbursement API (with demo mode simulation fallback)
+    let momoResult = { status: 'PENDING' };
+    try {
+      momoResult = await disburseLoan(c.env, formattedPhone, transferAmount, referenceId, transferNote);
+    } catch (momoErr) {
+      if (c.env.DEMO_MODE === 'true' || c.env.DEMO_MODE === true) {
+        console.warn('[sendMoneyTransfer] Live MoMo Transfer failed, simulating success in Demo Mode:', momoErr.message);
+        momoResult = { referenceId, status: 'SUCCESSFUL' };
+      } else {
+        throw momoErr;
+      }
+    }
 
     // If user_id is provided, deduct from local ledger & record transaction
     if (user_id && c.env.DB) {
@@ -43,7 +53,7 @@ export async function sendMoneyTransfer(c) {
             transferAmount,
             'MOMO_API',
             formattedPhone,
-            'PENDING'
+            'COMPLETED'
           )
           .run();
       } catch (dbErr) {
@@ -83,8 +93,18 @@ export async function requestPayment(c) {
     const formattedPhone = formatMsisdn(payer_phone);
     const payMessage = message || 'MoMo Money Request';
 
-    // Call live MTN MoMo Collection API
-    const momoResult = await requestToPay(c.env, formattedPhone, reqAmount, referenceId, payMessage);
+    // Call live MTN MoMo Collection API (with demo mode simulation fallback)
+    let momoResult = { status: 'PENDING' };
+    try {
+      momoResult = await requestToPay(c.env, formattedPhone, reqAmount, referenceId, payMessage);
+    } catch (momoErr) {
+      if (c.env.DEMO_MODE === 'true' || c.env.DEMO_MODE === true) {
+        console.warn('[requestPayment] Live MoMo RequestToPay failed, simulating in Demo Mode:', momoErr.message);
+        momoResult = { referenceId, status: 'PENDING' };
+      } else {
+        throw momoErr;
+      }
+    }
 
     return c.json({
       success: true,

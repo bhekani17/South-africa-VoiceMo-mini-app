@@ -1,15 +1,21 @@
 const TIER_INFO = {
-  bronze:   { label: 'Bronze',   max_loan: 500,   next_tier: 'Silver',   interest_rate: 0.15 },
-  silver:   { label: 'Silver',   max_loan: 2000,  next_tier: 'Gold',     interest_rate: 0.12 },
-  gold:     { label: 'Gold',     max_loan: 5000,  next_tier: 'Platinum', interest_rate: 0.09 },
-  platinum: { label: 'Platinum', max_loan: 10000, next_tier: null,       interest_rate: 0.06 },
+  start:    { label: 'Tier 1 — START',   max_loan: 0,     next_tier: 'GROW',   interest_rate: 0.00, products: ['Credit Health assessment', 'Score', 'Recommendations'] },
+  grow:     { label: 'Tier 2 — GROW',    max_loan: 500,   next_tier: 'THRIVE', interest_rate: 0.05, products: ['Airtime Advance', 'Data Advance'] },
+  thrive:   { label: 'Tier 3 — THRIVE',  max_loan: 3000,  next_tier: 'PRIME',  interest_rate: 0.04, products: ['MoMo Move', 'Emergency Finance'] },
+  prime:    { label: 'Tier 4 — PRIME',   max_loan: 10000, next_tier: null,     interest_rate: 0.03, products: ['Device Finance', 'Merchant Finance', 'Partner Offers'] },
+  // Backward compatibility aliases
+  bronze:   { label: 'Tier 1 — START',   max_loan: 0,     next_tier: 'GROW',   interest_rate: 0.00, products: ['Credit Health assessment', 'Score', 'Recommendations'] },
+  silver:   { label: 'Tier 2 — GROW',    max_loan: 500,   next_tier: 'THRIVE', interest_rate: 0.05, products: ['Airtime Advance', 'Data Advance'] },
+  gold:     { label: 'Tier 3 — THRIVE',  max_loan: 3000,  next_tier: 'PRIME',  interest_rate: 0.04, products: ['MoMo Move', 'Emergency Finance'] },
+  platinum: { label: 'Tier 4 — PRIME',   max_loan: 10000, next_tier: null,     interest_rate: 0.03, products: ['Device Finance', 'Merchant Finance', 'Partner Offers'] },
 };
 
 export function scoreResponse(score, tier, breakdown, computedAt) {
+  const normTier = (tier || 'start').toLowerCase();
   return {
     score,
-    tier,
-    tier_info: TIER_INFO[tier] || TIER_INFO.bronze,
+    tier: normTier,
+    tier_info: TIER_INFO[normTier] || TIER_INFO.start,
     breakdown,
     computed_at: computedAt || new Date().toISOString(),
   };

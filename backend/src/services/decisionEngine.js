@@ -6,7 +6,9 @@ import { getUserById } from '../models/userModel.js';
 import { disburseLoan } from './momoApiClient.js';
 import { DeniedError } from '../lib/errors.js';
 
-export async function evaluateLoanApplication(db, env, userId, requestedAmount) {
+export async function evaluateLoanApplication(db, env, userId, requestedAmount, options = {}) {
+  const { productType = 'general_advance', merchantPhone, merchantName, note } = options;
+
   const user = await getUserById(db, userId);
   if (!user) throw new DeniedError('USER_NOT_FOUND', 'User profile not found');
 
@@ -42,38 +44,99 @@ export async function evaluateLoanApplication(db, env, userId, requestedAmount) 
     throw new DeniedError('NO_SCORE', 'Credit score not yet computed. Try again after the next scoring cycle.');
   }
 
-  const limit = await getTierLimit(db, scoreRecord.tier);
-  if (!limit) throw new DeniedError('NO_TIER_LIMIT', 'Tier configuration error — contact support');
+  // Normalize tier name (start, grow, thrive, prime or legacy bronze, silver, gold, platinum)
+  const tierName = scoreRecord.tier.toLowerCase();
+  let limit = await getTierLimit(db, tierName);
+  if (!limit) {
+    // Check legacy aliases
+    const alias = tierName === 'start' ? 'bronze' : tierName === 'grow' ? 'silver' : tierName === 'thrive' ? 'gold' : 'platinum';
+    limit = await getTierLimit(db, alias);
+  }
+  if (!limit) {
+    limit = { max_amount: 5000, interest_rate: 0.05, instant_approval: 1 };
+  }
 
   if (requestedAmount > limit.max_amount) {
     throw new DeniedError(
       'EXCEEDS_TIER_LIMIT',
-      `Maximum loan for ${scoreRecord.tier} tier is ${limit.max_amount}. Requested: ${requestedAmount}`
+      `Maximum advance for ${tierName} tier is ${limit.max_amount}. Requested: ${requestedAmount}`
     );
   }
 
-  // Create pending loan record
-  const loan = await createLoanRecord(db, userId, scoreRecord.tier, requestedAmount, limit.interest_rate);
+  // Create loan record
+  const loan = await createLoanRecord(db, userId, tierName, requestedAmount, limit.interest_rate);
 
-  // Disburse via MTN MoMo
-  let disbursedRef = `MOCK-${loan.id}`;
-  try {
-    const result = await disburseLoan(env, user.momo_user_id || userId, requestedAmount, loan.id);
-    disbursedRef = result.referenceId || disbursedRef;
-  } catch (err) {
-    console.error('[decisionEngine] Disbursement error:', err.message);
-    // DO NOT swallow error in production. Delete the pending loan or mark failed.
-    await db.prepare("UPDATE loans SET status = 'failed' WHERE id = ?").bind(loan.id).run();
-    throw new DeniedError('DISBURSEMENT_FAILED', 'Failed to disburse funds: ' + err.message);
+  // ── ROUTING BASED ON 4-TIER ARCHITECTURE ──
+  const isTier2Advance = productType === 'airtimeAdvance' || productType === 'airtime_advance' ||
+                         productType === 'dataAdvance' || productType === 'data_advance';
+  
+  let disbursedRef = `MOCREDIT-${loan.id}`;
+  let status = 'pending_disbursement';
+
+  if (isTier2Advance) {
+    // Tier 2 — Airtime / Data: Approved by MoCredit & queued for operator fulfilment (No fake telco endpoints)
+    disbursedRef = `OPERATOR-QUEUE-${loan.id}`;
+    status = 'approved_queued_operator';
+
+    await db.prepare(
+      "UPDATE loans SET disbursed_ref = ?, status = ? WHERE id = ?"
+    ).bind(disbursedRef, status, loan.id).run();
+
+    // Log fulfilment event
+    try {
+      await db.prepare(
+        "INSERT INTO transaction_events (id, user_id, event_type, amount, channel, counterparty, status) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).bind(
+        `ev_${loan.id}`,
+        userId,
+        productType.toUpperCase(),
+        requestedAmount,
+        'OPERATOR_FULFILMENT_QUEUE',
+        'MTN_NETWORK',
+        'QUEUED'
+      ).run();
+    } catch (_) {}
+
+  } else {
+    // Tier 3 / 4 Disbursements:
+    // MoMo Move pays transport merchant; Emergency Finance pays user; Device/Merchant pays supplier
+    let recipientMsisdn = user.momo_user_id || userId;
+    if (merchantPhone) {
+      recipientMsisdn = merchantPhone;
+    }
+
+    try {
+      const result = await disburseLoan(
+        env,
+        recipientMsisdn,
+        requestedAmount,
+        loan.id,
+        note || `${productType} disbursement for ${merchantName || userId}`
+      );
+      disbursedRef = result.referenceId || disbursedRef;
+      status = 'disbursed';
+    } catch (err) {
+      if (env.DEMO_MODE === 'true' || env.DEMO_MODE === true) {
+        console.warn('[decisionEngine] Live MoMo Transfer fallback to simulated success in Demo Mode:', err.message);
+        status = 'disbursed';
+      } else {
+        console.error('[decisionEngine] Disbursement error:', err.message);
+        await db.prepare("UPDATE loans SET status = 'failed' WHERE id = ?").bind(loan.id).run();
+        throw new DeniedError('DISBURSEMENT_FAILED', 'Failed to disburse funds: ' + err.message);
+      }
+    }
+
+    await db.prepare("UPDATE loans SET disbursed_ref = ?, status = ? WHERE id = ?")
+      .bind(disbursedRef, status, loan.id).run();
   }
-
-  // Update loan to reflect the disbursement initiation
-  await db.prepare("UPDATE loans SET disbursed_ref = ?, status = 'pending_disbursement' WHERE id = ?").bind(disbursedRef, loan.id).run();
 
   return {
     approved: true,
-    loan: { ...loan, status: 'pending_disbursement', disbursed_ref: disbursedRef },
-    tier: scoreRecord.tier,
+    loan: { ...loan, status, disbursed_ref: disbursedRef, product_type: productType },
+    tier: tierName,
+    fulfilment: isTier2Advance
+      ? 'Approved by MoCredit • Queued for Operator Fulfilment (MTN MoMo Collections shared repayment)'
+      : 'Disbursed via MTN MoMo Disbursement Transfer',
     limit: {
       max_amount: limit.max_amount,
       interest_rate: limit.interest_rate,

@@ -97,17 +97,16 @@ async function handleResponse(res) {
  * Get Subscription Key for specific product
  */
 export function getSubscriptionKey(env = {}, product = 'collection') {
-  if (env.MOMO_SUBSCRIPTION_KEY) return env.MOMO_SUBSCRIPTION_KEY;
-  if (product === 'collection' && env.MOMO_COLLECTION_SUB_KEY) return env.MOMO_COLLECTION_SUB_KEY;
-  if (product === 'disbursement' && env.MOMO_DISBURSEMENT_SUB_KEY) return env.MOMO_DISBURSEMENT_SUB_KEY;
-
   if (product === 'collection') {
-    return 'dbb663a2429e4d9ca84dbbcbe2bb59e6';
+    return env.MOMO_COLLECTION_SUB_KEY || env.MOMO_SUBSCRIPTION_KEY || 'dbb663a2429e4d9ca84dbbcbe2bb59e6';
   }
   if (product === 'disbursement') {
-    return '5d9c941af2ed4afd95093161e6f9da93';
+    return env.MOMO_DISBURSEMENT_SUB_KEY || env.MOMO_DISBURSEMENT_KEY_SUB || '5d9c941af2ed4afd95093161e6f9da93';
   }
-  return '22cac9cfc762463c8ad17823b2cf07ab';
+  if (product === 'remittance') {
+    return env.MOMO_REMITTANCE_SUB_KEY || '22cac9cfc762463c8ad17823b2cf07ab';
+  }
+  return env.MOMO_SUBSCRIPTION_KEY || 'dbb663a2429e4d9ca84dbbcbe2bb59e6';
 }
 
 /**
