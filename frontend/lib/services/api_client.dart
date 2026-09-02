@@ -10,17 +10,13 @@ class ApiClient {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'momo_mini_app_token': 'test-token', 'phone_number': phone}),
     );
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    }
+    if (response.statusCode == 200) return jsonDecode(response.body);
     throw Exception('Failed to login');
   }
 
   static Future<Map<String, dynamic>> getAiAdvice(String userId) async {
     final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/ai-coach'));
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    }
+    if (response.statusCode == 200) return jsonDecode(response.body);
     throw Exception('Failed to fetch AI advice');
   }
 
@@ -30,9 +26,17 @@ class ApiClient {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'user_id': userId, 'amount': amount}),
     );
-    if (response.statusCode == 201) {
-      return jsonDecode(response.body);
-    }
+    if (response.statusCode == 201) return jsonDecode(response.body);
     throw Exception('Failed to apply for loan: ${response.body}');
+  }
+
+  static Future<Map<String, dynamic>> repayLoan(String loanId, double amount) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/loans/$loanId/repay'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'amount': amount}),
+    );
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception('Failed to repay loan: ${response.body}');
   }
 }

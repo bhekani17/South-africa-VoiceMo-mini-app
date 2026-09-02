@@ -228,87 +228,116 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  bool applyForLoan(double amount, int days) {
+    Future<bool> applyForLoan(double amount, int days) async {
     if (currentTier.type == TierType.bronze) return false;
 
-    final calc = LoanCalculation.compute(
-      principal: amount,
-      days: days,
-      interestRateMonthly: currentTier.minInterestRate,
-    );
+    try {
+      // 1. Call our Cloudflare API
+      final response = await ApiClient.applyLoan(_currentUser.id, amount);
+      
+      // 2. Parse the API decision
+      if (response['approved'] == true) {
+        final apiLoan = response['loan'];
+        
+        final newLoan = ActiveLoan(
+          id: apiLoan['id'] ?? 'loan_${DateTime.now().millisecondsSinceEpoch}',
+          title: '${currentTier.name} Consumer Advance',
+          principal: (apiLoan['principal'] as num?)?.toDouble() ?? amount,
+          totalRepayable: (apiLoan['total_due'] as num?)?.toDouble() ?? amount,
+          amountPaid: 0.0,
+          disbursedAt: DateTime.now(),
+          dueDate: DateTime.now().add(Duration(days: days)),
+        );
 
-    final newLoan = ActiveLoan(
-      id: 'loan_${DateTime.now().millisecondsSinceEpoch}',
-      title: '${currentTier.name} Consumer Advance',
-      principal: amount,
-      totalRepayable: calc.totalRepayable,
-      amountPaid: 0.0,
-      disbursedAt: DateTime.now(),
-      dueDate: calc.dueDate,
-    );
+        _activeLoans.add(newLoan);
+        _currentUser.walletBalance += amount; // Disbursed to wallet!
 
-    _activeLoans.add(newLoan);
-    _currentUser.walletBalance += amount;
+        _transactions.insert(
+          0,
+          WalletTransaction(
+            id: 'tx_loan_${DateTime.now().millisecondsSinceEpoch}',
+            title: '${currentTier.name} API Loan Disbursal',
+            subtitle: 'Real MoMo Credit via Cloudflare',
+            amount: amount,
+            isPositive: true,
+            icon: Icons.account_balance_wallet_rounded,
+            timestamp: DateTime.now(),
+          ),
+        );
 
-    _transactions.insert(
-      0,
-      WalletTransaction(
-        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-        title: '${currentTier.name} Loan Disbursal',
-        subtitle: 'Instant MoMo Credit to Wallet',
-        amount: amount,
-        isPositive: true,
-        icon: Icons.account_balance_wallet_rounded,
-        timestamp: DateTime.now(),
-      ),
-    );
-
-    notifyListeners();
-    return true;
+        notifyListeners();
+        return true;
+      }
+    } catch (e) {
+      print('Loan Application Error: $e');
+    }
+    return false;
   }
 
-  bool repayLoan(String loanId) {
+    Future<bool> repayLoan(String loanId, double amountToPay) async {
     final index = _activeLoans.indexWhere((l) => l.id == loanId);
     if (index == -1) return false;
 
     final loan = _activeLoans[index];
-    final remaining = loan.remainingBalance;
 
-    if (_currentUser.walletBalance < remaining) return false;
+    try {
+      final response = await ApiClient.repayLoan(loanId, amountToPay);
+      
+      final remaining = response['outstanding_balance'] != null ? (response['outstanding_balance'] as num).toDouble() : loan.remainingBalance - amountToPay;
+      
+      _currentUser.walletBalance -= amountToPay; // Assuming money leaves wallet
+      loan.amountPaid += amountToPay;
+      
+      if (response['status'] == 'paid' || remaining <= 0) {
+        loan.status = LoanStatus.repaid;
+        
+        // Reward prompt repayment with credit score bonus!
+        _currentUser.baseCreditScore = (_currentUser.baseCreditScore + 35).clamp(0, 1000);
 
-    _currentUser.walletBalance -= remaining;
-    loan.amountPaid = loan.totalRepayable;
-    loan.status = LoanStatus.repaid;
+        _transactions.insert(
+          0,
+          WalletTransaction(
+            id: 'tx_repay_${DateTime.now().millisecondsSinceEpoch}',
+            title: 'Loan Settlement: ${loan.title}',
+            subtitle: 'Repayment Completed (+35 Score Boost)',
+            amount: amountToPay,
+            isPositive: false,
+            icon: Icons.check_circle_rounded,
+            timestamp: DateTime.now(),
+          ),
+        );
 
-    // Reward prompt repayment with credit score bonus!
-    _currentUser.baseCreditScore = (_currentUser.baseCreditScore + 35).clamp(0, 1000);
-
-    _transactions.insert(
-      0,
-      WalletTransaction(
-        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-        title: 'Loan Settlement: ${loan.title}',
-        subtitle: 'Repayment Completed (+35 Score Boost)',
-        amount: remaining,
-        isPositive: false,
-        icon: Icons.check_circle_rounded,
-        timestamp: DateTime.now(),
-      ),
-    );
-
-    _history.insert(
-      0,
-      ScoreHistoryPoint(
-        date: DateTime.now(),
-        score: calculatedScore,
-        delta: 35,
-        note: 'Settled ${loan.title} in full',
-        triggerEvent: 'Loan Repayment Completed',
-      ),
-    );
-
-    notifyListeners();
-    return true;
+        _history.insert(
+          0,
+          ScoreHistoryPoint(
+            date: DateTime.now(),
+            score: calculatedScore,
+            delta: 35,
+            note: 'Settled ${loan.title} in full',
+            triggerEvent: 'Loan Repayment Completed',
+          ),
+        );
+      } else {
+        _transactions.insert(
+          0,
+          WalletTransaction(
+            id: 'tx_repay_partial_${DateTime.now().millisecondsSinceEpoch}',
+            title: 'Partial Repayment: ${loan.title}',
+            subtitle: 'Outstanding: R$remaining',
+            amount: amountToPay,
+            isPositive: false,
+            icon: Icons.sync_rounded,
+            timestamp: DateTime.now(),
+          ),
+        );
+      }
+      
+      notifyListeners();
+      return true;
+    } catch(e) {
+      print('Repayment Error: $e');
+    }
+    return false;
   }
 
   // Bill Payments
