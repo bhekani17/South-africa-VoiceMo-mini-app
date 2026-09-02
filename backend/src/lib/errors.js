@@ -28,6 +28,6 @@ export function errorResponse(c, err) {
   if (err instanceof AppError) {
     return c.json({ error: err.code, message: err.message }, err.status);
   }
-  console.error(err);
-  return c.json({ error: 'INTERNAL_ERROR', message: 'An unexpected error occurred' }, 500);
+  console.error("DEBUG ERROR:", err, err.stack);
+  return c.json({ error: 'INTERNAL_ERROR', message: err.message, stack: err.stack }, 500);
 }
