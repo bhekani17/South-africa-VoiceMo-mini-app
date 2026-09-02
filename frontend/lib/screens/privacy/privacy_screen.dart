@@ -13,9 +13,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   // Mock data of who has access
   final Map<String, bool> _partnerAccess = {
     'JUMO QwikLoan': true,
-    'M-KOPA': false,
+    'Shoprite': true,
     'PayJustNow': true,
     'Lula (SME Finance)': false,
+    'TymeBank': false,
+    'M-KOPA': false,
+    'Pineapple Insurance': false,
+    'FinChoice': false,
   };
 
   @override

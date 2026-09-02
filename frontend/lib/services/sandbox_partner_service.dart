@@ -5,8 +5,8 @@ class PartnerOffer {
   final String description;
   final String offerTitle;
   final int requiredScore;
-  final String domain; // For Logo.dev
-  final IconData iconData; // Fallback
+  final String domain; 
+  final IconData iconData; 
   final Color brandColor;
 
   PartnerOffer({
@@ -33,6 +33,15 @@ class SandboxPartnerService {
         brandColor: const Color(0xFFE91E63), 
       ),
       PartnerOffer(
+        partnerName: 'Shoprite',
+        description: 'Get an instant grocery voucher to feed your family before payday.',
+        offerTitle: 'R500 Zero-Interest Grocery Advance',
+        requiredScore: 580,
+        domain: 'shoprite.co.za',
+        iconData: Icons.local_grocery_store_rounded,
+        brandColor: const Color(0xFFE31837), // Shoprite Red
+      ),
+      PartnerOffer(
         partnerName: 'PayJustNow',
         description: 'Buy now, pay in 3 zero-interest installments at 2,500+ stores.',
         offerTitle: 'R1,500 Virtual MoMo Shopping Card',
@@ -51,6 +60,15 @@ class SandboxPartnerService {
         brandColor: const Color(0xFF10B981), 
       ),
       PartnerOffer(
+        partnerName: 'TymeBank',
+        description: 'Access MoreTyme BNPL directly from your MoMo wallet.',
+        offerTitle: 'R2,000 MoreTyme Checkout Limit',
+        requiredScore: 680,
+        domain: 'tymebank.co.za',
+        iconData: Icons.account_balance_rounded,
+        brandColor: const Color(0xFFFACC15), // TymeBank Yellow
+      ),
+      PartnerOffer(
         partnerName: 'M-KOPA',
         description: 'Get a new smartphone today and pay it off daily via MoMo.',
         offerTitle: 'Zero-Deposit Samsung Galaxy',
@@ -58,6 +76,24 @@ class SandboxPartnerService {
         domain: 'm-kopa.com',
         iconData: Icons.phone_android_rounded,
         brandColor: const Color(0xFFFF9800), 
+      ),
+      PartnerOffer(
+        partnerName: 'Pineapple Insurance',
+        description: 'Protect your assets with premium tech-first insurance.',
+        offerTitle: '50% Off Smartphone Cover',
+        requiredScore: 720,
+        domain: 'pineapple.co.za',
+        iconData: Icons.shield_rounded,
+        brandColor: const Color(0xFFFF007F), // Pineapple Pink
+      ),
+      PartnerOffer(
+        partnerName: 'FinChoice',
+        description: 'Long-term personal loans for major life events and emergencies.',
+        offerTitle: 'R10,000 Personal Loan (Low Interest)',
+        requiredScore: 750,
+        domain: 'finchoice.co.za',
+        iconData: Icons.account_balance_wallet_rounded,
+        brandColor: const Color(0xFF1E3A8A), // Finchoice Navy
       ),
     ];
   }
