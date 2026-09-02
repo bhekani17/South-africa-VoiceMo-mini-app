@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { swaggerUI } from '@hono/swagger-ui';
 import { openapiDocument } from './docs/openapi.js';
 
@@ -15,6 +16,12 @@ import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 
 const router = new Hono();
+
+router.use('*', cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+}));
 
 // ── Health ──────────────────────────────────────────────
 router.get('/', c => c.json({ service: 'MoMo Credit Mini-App API', version: '2.0.0', status: 'ok' }));
