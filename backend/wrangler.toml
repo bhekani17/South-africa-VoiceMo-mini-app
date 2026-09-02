@@ -1,0 +1,33 @@
+name = "momo-credit"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["0 2 * * *", "0 3 * * 1"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "momo-credit-db"
+database_id = "b4925fbb-b766-4986-8b14-def853959088"
+
+[[kv_namespaces]]
+binding = "SCORE_CACHE"
+id = "0eac7eab76fd47a5ad4966b47f4d5f81"
+
+[[kv_namespaces]]
+binding = "CONFIG_CACHE"
+id = "7647d668aca249bfb7e6f4504d103432"
+
+[[kv_namespaces]]
+binding = "IDEMPOTENCY"
+id = "739ba4dc0a824443a981ea517c653b0d"
+
+[[queues.producers]]
+binding = "TXN_QUEUE"
+queue = "txn-events"
+
+[[queues.consumers]]
+queue = "txn-events"
+max_batch_size = 50
+max_batch_timeout = 5

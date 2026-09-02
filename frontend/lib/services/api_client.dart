@@ -1,0 +1,38 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApiClient {
+  static const String baseUrl = 'https://momo-credit.pasekamabitsela22.workers.dev';
+
+  static Future<Map<String, dynamic>> login(String phone) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/auth/momo-sso'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'momo_mini_app_token': 'test-token', 'phone_number': phone}),
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to login');
+  }
+
+  static Future<Map<String, dynamic>> getAiAdvice(String userId) async {
+    final response = await http.get(Uri.parse('$baseUrl/v1/users/$userId/ai-coach'));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to fetch AI advice');
+  }
+
+  static Future<Map<String, dynamic>> applyLoan(String userId, double amount) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/v1/loans/apply'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'user_id': userId, 'amount': amount}),
+    );
+    if (response.statusCode == 201) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Failed to apply for loan: ${response.body}');
+  }
+}

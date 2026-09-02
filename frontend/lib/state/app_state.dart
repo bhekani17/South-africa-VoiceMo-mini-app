@@ -7,6 +7,7 @@ import '../models/loan_offer_model.dart';
 import '../models/bill_model.dart';
 import '../models/ai_advisor_model.dart';
 import '../models/credit_purchase_model.dart';
+import '../services/api_client.dart';
 
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({
@@ -1051,7 +1052,7 @@ class AppState extends ChangeNotifier {
   }
 
   // Send interactive AI prompt
-  void sendAiAdvisorPrompt(String userText) {
+    Future<void> sendAiAdvisorPrompt(String userText) async {
     if (userText.trim().isEmpty) return;
 
     // 1. Add User Message
@@ -1063,76 +1064,34 @@ class AppState extends ChangeNotifier {
         timestamp: DateTime.now(),
       ),
     );
+    notifyListeners();
 
-    // 2. Generate intelligent South African contextual response
-    final lower = userText.toLowerCase();
-    String responseText = '';
-    LocalInvestmentProduct? recommended;
-    List<String> nextActions = [];
-    String? impactTag;
+    try {
+      final aiData = await ApiClient.getAiAdvice(_currentUser.id);
+      final coachMessage = aiData['ai_coach']['coach_message'] ?? 'Keep building your credit!';
+      final tipsDynamic = aiData['ai_coach']['level_up_tips'] as List<dynamic>? ?? [];
+      final tips = tipsDynamic.map((e) => e.toString()).toList();
 
-    if (lower.contains('spaza') || lower.contains('informal') || lower.contains('small business') || lower.contains('kasi')) {
-      responseText = '**How Buying at Small & Informal Businesses Builds Credit:**\n\n'
-          'Traditional banks ignore informal township economies, but MoMo Credit specifically treats **Spaza shop, street stall, and local merchant QR payments** as high-velocity behavioral trust signals!\n\n'
-          '• **Frequency Signal**: 14 visits to local merchants this month shows healthy day-to-day liquidity.\n'
-          '• **Township Economic Multiplier**: Paying via MoMo formalizes local merchant receipts, helping them build merchant credit limits too!\n'
-          '• **Score Impact**: You have earned **+$totalInformalMerchantScoreBonus pts** from informal merchant activity alone.';
-      nextActions = ['Show my Spaza merchant list', 'Best investment for small savings', 'How to reach 800 score?'];
-      impactTag = '+$totalInformalMerchantScoreBonus pts Earned';
-    } else if (lower.contains('invest') || lower.contains('rsa') || lower.contains('bond') || lower.contains('stokvel') || lower.contains('etf')) {
-      recommended = LocalInvestmentProduct.defaultProducts[0]; // RSA Bonds
-      responseText = '**Top Local South African Investment Opportunities:**\n\n'
-          '1. **RSA Retail Savings Bonds** (9.75% p.a. Fixed): Minimum R500. Zero risk, National Treasury guaranteed.\n'
-          '2. **MoMo Digital Stokvel** (8.80% Compounded): Minimum R150. Collective community yield.\n'
-          '3. **Satrix Top 40 ETF** (12.4% avg): Fractional shares in SA’s blue-chip giants on the JSE.\n'
-          '4. **Township SME Growth Pool** (11.5% Yield): Direct micro-loans to verified township traders.\n\n'
-          'Holding at least one local investment increases your loan approval ceiling by up to **R15,000**.';
-      nextActions = ['Invest R500 in RSA Bonds', 'Join MoMo Stokvel (R150)', 'Explain Township SME Pool'];
-      impactTag = '+25 to +35 pts Score Boost';
-    } else if (lower.contains('platinum') || lower.contains('800') || lower.contains('score') || lower.contains('boost')) {
-      responseText = '**Your Personalized Blueprint to Platinum Tier (850+ pts):**\n\n'
-          '• **Current Score**: $calculatedScore pts (${currentTier.name} Tier)\n'
-          '• **Points Needed for Next Level**: ${(currentTier.nextTier?.minScore ?? 1000) - calculatedScore} pts\n\n'
-          '**3 Quickest Actions:**\n'
-          '1. **Lock R500 in RSA Bonds**: +25 points (Asset backing)\n'
-          '2. **Pay Eskom Electricity via MoMo**: +15 points (Utility reliability)\n'
-          '3. **Upload Proof of Address (FICA Tier 3)**: +45 points in Profile tab!';
-      nextActions = ['Start RSA Bond Investment', 'Pay Eskom Bill Now', 'Upgrade FICA KYC'];
-      impactTag = 'Target: 850 Platinum';
-    } else if (lower.contains('spend') || lower.contains('breakdown') || lower.contains('budget')) {
-      responseText = '**Your Monthly Spending Intelligence:**\n\n'
-          '• **Supermarket Groceries**: R1,450 (38.6%)\n'
-          '• **Spaza & Local Vendors**: R920 (24.5% - 14 visits)\n'
-          '• **Utilities & DSTV**: R580 (15.4%)\n'
-          '• **Transport**: R480 (12.8%)\n'
-          '• **MTN Airtime/Data**: R325 (8.7%)\n\n'
-          '**Advisor Tip**: You have **R2,450.00** remaining wallet balance. Allocating R500 (20%) into high-yield local savings will safeguard your emergency buffer and boost score stability.';
-      nextActions = ['Explore Local SA Investments', 'How does Spaza shopping help me?', 'Simulate Score Boost'];
-      impactTag = 'Balanced 50/30/20 Budget';
-    } else {
-      responseText = '**MoMo AI Financial Insight:**\n\n'
-          'You are managing your finances well with an active **$calculatedScore MOCREDIT score** in the **${currentTier.name} Tier**!\n\n'
-          'Your active purchases at local Spaza shops and on-time utility bills give you strong eligibility for credit up to **${currentTier.maxLoanLimitFormatted}**.\n\n'
-          'How else can I assist your financial journey today?';
-      nextActions = [
-        'Recommend best SA investment',
-        'How does Spaza shopping boost score?',
-        'Show my spending breakdown',
-      ];
+      _aiChatHistory.add(
+        AiAdvisorChatTurn(
+          id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
+          text: coachMessage,
+          isFromAi: true,
+          timestamp: DateTime.now(),
+          actionSuggestions: tips,
+          creditImpactTag: 'Powered by Gemini AI 🚀',
+        ),
+      );
+    } catch (e) {
+      _aiChatHistory.add(
+        AiAdvisorChatTurn(
+          id: 'ai_error_${DateTime.now().millisecondsSinceEpoch}',
+          text: 'Oops, I am having trouble connecting to the MoMo Cloud APIs right now.',
+          isFromAi: true,
+          timestamp: DateTime.now(),
+        ),
+      );
     }
-
-    _aiChatHistory.add(
-      AiAdvisorChatTurn(
-        id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
-        text: responseText,
-        isFromAi: true,
-        timestamp: DateTime.now(),
-        actionSuggestions: nextActions,
-        recommendedProduct: recommended,
-        creditImpactTag: impactTag,
-      ),
-    );
-
     notifyListeners();
   }
 
