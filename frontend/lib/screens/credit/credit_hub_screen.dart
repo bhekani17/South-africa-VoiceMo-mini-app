@@ -91,13 +91,9 @@ class _CreditHubScreenState extends State<CreditHubScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [MoMoColors.yellow.withOpacity(0.2), const Color(0xFF1E293B)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: MoMoColors.tealLight,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MoMoColors.yellow.withOpacity(0.4)),
+                border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
               ),
               child: Row(
                 children: [

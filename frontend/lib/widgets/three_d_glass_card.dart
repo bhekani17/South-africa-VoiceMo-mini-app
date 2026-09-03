@@ -60,51 +60,18 @@ class ThreeDGlassCard extends StatelessWidget {
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [
-                        const Color(0xFF06212D).withOpacity(0.92),
-                        const Color(0xFF0B3347).withOpacity(0.85),
-                        const Color(0xFF041B26).withOpacity(0.95),
-                      ]
-                    : [
-                        Colors.white.withOpacity(0.90),
-                        const Color(0xFFF8FAFC).withOpacity(0.75),
-                      ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: isDark
+                  ? MoMoColors.darkNavy.withOpacity(0.94)
+                  : Colors.white.withOpacity(0.92),
               borderRadius: BorderRadius.circular(borderRadius),
               border: Border.all(
                 color: isDark
                     ? (glowColor ?? MoMoColors.teal).withOpacity(0.40)
-                    : Colors.white.withOpacity(0.85),
+                    : const Color(0xFFE2EBEF),
                 width: 1.5,
               ),
             ),
-            child: Stack(
-              children: [
-                // Top Specular Shine Line for 3D glassy reflection
-                Positioned(
-                  top: 0,
-                  left: 12,
-                  right: 12,
-                  height: 1.5,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          (isDark ? (glowColor ?? MoMoColors.tealAccent) : Colors.white).withOpacity(0.6),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                child,
-              ],
-            ),
+            child: child,
           ),
         ),
       ),

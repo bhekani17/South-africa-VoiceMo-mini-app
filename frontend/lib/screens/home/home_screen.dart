@@ -462,16 +462,9 @@ class _HomeScreenState extends State<HomeScreen> {
             // 1.5. MoMo Credit Purchasing Power Card (BNPL)
             Container(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    MoMoColors.yellow.withOpacity(0.18),
-                    MoMoColors.cardNavy,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: MoMoColors.tealLight,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MoMoColors.yellow.withOpacity(0.35)),
+                border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
               ),
               padding: const EdgeInsets.all(16),
               child: Column(

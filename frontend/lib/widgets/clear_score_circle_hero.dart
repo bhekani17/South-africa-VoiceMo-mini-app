@@ -69,21 +69,14 @@ class _ClearScoreCircleHeroState extends State<ClearScoreCircleHero> with Single
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFF142B4C),
-              const Color(0xFF0C1B30),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
+          color: MoMoColors.darkNavy,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: tier.primaryColor.withOpacity(0.35), width: 1.2),
+          border: Border.all(color: tier.primaryColor.withOpacity(0.5), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: tier.primaryColor.withOpacity(0.12),
-              blurRadius: 28,
-              spreadRadius: 2,
+              color: tier.primaryColor.withOpacity(0.18),
+              blurRadius: 24,
+              spreadRadius: 1,
               offset: const Offset(0, 8),
             ),
           ],
@@ -436,29 +429,18 @@ class _HugeClearScoreGaugePainter extends CustomPainter {
       );
 
       final activeArcPaint = Paint()
-        ..shader = SweepGradient(
-          startAngle: startAngle,
-          endAngle: startAngle + totalSweepAngle,
-          colors: const [
-            Color(0xFF008B8F), // Tier 1: START (Teal)
-            Color(0xFF0284C7), // Tier 2: GROW (Sky Blue)
-            Color(0xFFFFD100), // Tier 3: THRIVE (MTN Yellow)
-            Color(0xFF8B5CF6), // Tier 4: PRIME (Violet)
-          ],
-          stops: const [0.0, 0.35, 0.70, 1.0],
-          transform: GradientRotation(startAngle - math.pi * 0.75),
-        ).createShader(Rect.fromCircle(center: center, radius: radius))
+        ..color = tierColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
       // Volumetric glow backdrop for active progress
       final glowPaint = Paint()
-        ..color = tierColor.withOpacity(0.40)
+        ..color = tierColor.withOpacity(0.35)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 6.0
+        ..strokeWidth = strokeWidth + 4.0
         ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
 
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
@@ -474,21 +456,6 @@ class _HugeClearScoreGaugePainter extends CustomPainter {
         activeSweepAngle,
         false,
         activeArcPaint,
-      );
-
-      // Specular highlight on top half of arc for 3D tubular glass reflection
-      final specularPaint = Paint()
-        ..color = Colors.white.withOpacity(0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius - (strokeWidth * 0.25)),
-        startAngle,
-        activeSweepAngle,
-        false,
-        specularPaint,
       );
 
       // 3. Glowing 3D Spherical Needle at circumference

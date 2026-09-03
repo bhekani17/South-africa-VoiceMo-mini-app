@@ -138,17 +138,12 @@ class CumulativeTierBenefitsWidget extends StatelessWidget {
                     child: Container(
                       height: 10,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            MoMoColors.teal,
-                            currentTier.primaryColor,
-                          ],
-                        ),
+                        color: currentTier.primaryColor,
                         borderRadius: BorderRadius.circular(5),
                         boxShadow: [
                           BoxShadow(
-                            color: currentTier.primaryColor.withOpacity(0.5),
-                            blurRadius: 8,
+                            color: currentTier.primaryColor.withOpacity(0.4),
+                            blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
                         ],
