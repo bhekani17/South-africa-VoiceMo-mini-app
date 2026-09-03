@@ -49,19 +49,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
               ],
             ),
-            const SizedBox(height: 10),
-            const Text('Deposit funds from bank card, agent voucher, or EFT to boost your balance stability score.', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
+            const SizedBox(height: 8),
+            const Text('Deposit funds from your linked bank account into your MoMo Wallet.', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
             const SizedBox(height: 16),
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
-              style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
+              style: const TextStyle(color: MoMoColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800),
               decoration: InputDecoration(
                 prefixText: 'R ',
-                prefixStyle: const TextStyle(color: MoMoColors.yellow, fontSize: 20, fontWeight: FontWeight.w800),
+                prefixStyle: const TextStyle(color: MoMoColors.yellow, fontSize: 24, fontWeight: FontWeight.w800),
                 filled: true,
                 fillColor: MoMoColors.surfaceLight,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 20),
@@ -77,11 +77,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   final amt = double.tryParse(amountController.text) ?? 0.0;
                   if (amt > 0) {
-                    AppScope.of(context).depositCashIn(amt);
+                    final appState = AppScope.of(context);
+                    appState.depositCashIn(amt);
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Deposited R ${amt.toStringAsFixed(2)} to wallet!'),
+                        content: Text('Successfully deposited R ${amt.toStringAsFixed(2)} to MoMo Wallet!'),
                         backgroundColor: MoMoColors.success,
                       ),
                     );
@@ -251,13 +252,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         }
                       }
                     },
-                    child: const Text('Send Money Free', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                    child: const Text('Send MoMo Transfer', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                   ),
                 ),
               ],
             ),
           );
-        }
+        },
       ),
     );
   }
@@ -277,7 +278,6 @@ class _HomeScreenState extends State<HomeScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: MoMoColors.textPrimary),
           onPressed: () {
-            // Exit mini-app logic
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Exiting MoCredit Mini-App...')),
             );
@@ -297,386 +297,241 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: MoMoColors.yellow,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Text(
-                'MOCREDIT',
-                style: TextStyle(
-                  color: MoMoColors.textDark,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 0.8,
-                ),
+            const Text(
+              'Credit Builder',
+              style: TextStyle(
+                color: MoMoColors.textPrimary,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                letterSpacing: 0.2,
               ),
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_none_rounded, color: MoMoColors.textPrimary),
+            onPressed: () {},
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // User Greeting
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: MoMoColors.yellow,
-                  child: Text(
-                    user.initials,
-                    style: const TextStyle(color: MoMoColors.textDark, fontWeight: FontWeight.w900, fontSize: 14),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Sawubona, ${user.firstName}',
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        user.phoneNumber,
-                        style: const TextStyle(fontSize: 12, color: MoMoColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
 
-            // 1. MOCREDIT ClearScore-Style Hero Circle Dial (Featured on Top)
-            const ClearScoreCircleHero(),
-            const SizedBox(height: 16),
-
-            // 2. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
-            const AiAdvisorHomeBanner(),
-            const SizedBox(height: 16),
-
-            // 3. MoMo Wallet Balance Card (yellow gradient = all text dark)
-            Container(
-              decoration: MoMoTheme.walletCardDecoration,
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Row(
+              // 1. MoMo Wallet Balance Card (Must be first at the top)
+              Container(
+                decoration: MoMoTheme.walletCardDecoration,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
                           children: [
-                            Icon(Icons.account_balance_wallet_rounded, color: MoMoColors.textDark, size: 18),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'MoMo Wallet Balance',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: MoMoColors.textDark,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                            const Text(
+                              'Available Wallet Balance',
+                              style: TextStyle(fontSize: 13, color: MoMoColors.textDark, fontWeight: FontWeight.w600),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.10),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          'ZAR • Active',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.textDark),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _isBalanceVisible ? currencyFormat.format(appState.walletBalance) : 'R ••••••••',
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: MoMoColors.textDark,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          _isBalanceVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          color: MoMoColors.textDark,
-                          size: 20,
-                        ),
-                        onPressed: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Divider(color: Colors.black.withOpacity(0.12), height: 1),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () => _showCashInModal(context),
-                          icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
-                          label: const Text('Cash-In', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black.withOpacity(0.15),
-                            foregroundColor: MoMoColors.textDark,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _showSendMoneyModal(context),
-                          icon: const Icon(Icons.send_rounded, size: 16),
-                          label: const Text('Send Money', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: MoMoColors.textDark,
-                            side: BorderSide(color: Colors.black.withOpacity(0.20)),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // 1.5. MoMo Credit Purchasing Power Card (BNPL)
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    MoMoColors.yellow.withOpacity(0.18),
-                    MoMoColors.cardNavy,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MoMoColors.yellow.withOpacity(0.35)),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: MoMoColors.yellow.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.shopping_bag_outlined,
-                                color: MoMoColors.yellow,
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
+                              child: Icon(
+                                _isBalanceVisible ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                color: MoMoColors.textDark.withOpacity(0.6),
                                 size: 18,
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Available Credit to Buy',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: MoMoColors.textSecondary,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    currencyFormat.format(appState.availableCreditLimit),
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                      color: MoMoColors.textPrimary,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: () => BuyWithCreditSheet.show(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: MoMoColors.yellow,
-                          foregroundColor: MoMoColors.textDark,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        child: const Text(
-                          'Buy on Credit',
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(Icons.verified_rounded, size: 13, color: MoMoColors.success),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Eligible at Spaza shops, Supermarkets & Utility bills (0% for 14 days)',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: MoMoColors.textSecondary,
-                            fontWeight: FontWeight.w500,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: MoMoColors.textDark.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                          child: const Text('MoMo Pay', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.textDark)),
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _isBalanceVisible ? currencyFormat.format(user.walletBalance) : 'R •••••',
+                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: MoMoColors.textDark, letterSpacing: -1.0),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _showCashInModal(context),
+                            icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                            label: const Text('Cash-In', style: TextStyle(fontWeight: FontWeight.w800)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: MoMoColors.textDark,
+                              foregroundColor: MoMoColors.yellow,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _showSendMoneyModal(context),
+                            icon: const Icon(Icons.send_rounded, size: 18),
+                            label: const Text('Send', style: TextStyle(fontWeight: FontWeight.w800)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: MoMoColors.textDark.withOpacity(0.1),
+                              foregroundColor: MoMoColors.textDark,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // 2. Partner Credit Access (Bigger boxes, directly after wallet)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Partner Credit Access',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                  ),
+                  TextButton(
+                    onPressed: () => widget.onNavigateToTab?.call(2), // Marketplace tab
+                    child: const Text('View All >', style: TextStyle(color: MoMoColors.yellow, fontSize: 13, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
-
-            // Quick Services Section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Partner Credit Access',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+              const SizedBox(height: 8),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2, // 2x2 grid for bigger boxes
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.1, // Adjust height
                 ),
-                TextButton(
-                  onPressed: () => widget.onNavigateToTab?.call(2), // Marketplace tab
-                  child: const Text('View Marketplace >', style: TextStyle(color: MoMoColors.yellow, fontSize: 12, fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 100,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  ...SandboxPartnerService.getOffers().take(4).map((offer) {
-                    return Container(
-                      width: 90,
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                itemCount: 4, // Show first 4
+                itemBuilder: (context, index) {
+                  final offer = SandboxPartnerService.getOffers()[index];
+                  final isUnlocked = score >= offer.requiredScore;
+                  
+                  return GestureDetector(
+                    onTap: () {
+                      if (!isUnlocked) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Reach ${offer.requiredScore} points to unlock ${offer.partnerName}.')),
+                        );
+                        return;
+                      }
+                      widget.onNavigateToTab?.call(2); // Go to marketplace
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
                       decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
-                              width: 32,
-                              height: 32,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                            borderRadius: BorderRadius.circular(12),
+                            child: ColorFiltered(
+                              colorFilter: isUnlocked 
+                                  ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
+                                  : const ColorFilter.matrix(<double>[
+                                      0.2126, 0.7152, 0.0722, 0, 0,
+                                      0.2126, 0.7152, 0.0722, 0, 0,
+                                      0.2126, 0.7152, 0.0722, 0, 0,
+                                      0,      0,      0,      1, 0,
+                                    ]),
+                              child: Image.network(
+                                'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                                width: 42,
+                                height: 42,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: isUnlocked ? offer.brandColor : Colors.grey, size: 32),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           Text(
                             offer.partnerName,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: MoMoColors.textPrimary,
-                              height: 1.2,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: isUnlocked ? MoMoColors.textPrimary : MoMoColors.textSecondary,
                             ),
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isUnlocked ? 'Unlocked' : 'Requires ${offer.requiredScore}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: isUnlocked ? MoMoColors.success : MoMoColors.textMuted,
+                            ),
                           ),
                         ],
                       ),
-                    );
-                  }),
-                ],
+                    ),
+                  );
+                },
               ),
-            ),
-            const SizedBox(height: 22),
+              const SizedBox(height: 24),
 
-            // Active Purchases on Credit Section
-            if (appState.creditPurchases.any((p) => !p.isRepaid)) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Flexible(
-                    child: Text(
-                      'Purchases on Credit (BNPL)',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: MoMoColors.yellow.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '${appState.creditPurchases.where((p) => !p.isRepaid).length} Active',
-                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.yellow),
-                    ),
-                  ),
-                ],
+              // 3. MOCREDIT ClearScore-Style Hero Circle Dial
+              const Text(
+                'Your Credit Identity',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
               ),
-              const SizedBox(height: 8),
-              ...appState.creditPurchases.where((p) => !p.isRepaid).map((purchase) {
+              const SizedBox(height: 10),
+              const ClearScoreCircleHero(),
+              const SizedBox(height: 16),
+
+              // 4. MoMo AI Financial Advisor Banner
+              const AiAdvisorHomeBanner(),
+              const SizedBox(height: 24),
+
+              // 5. Recent Activity
+              const Text(
+                'Recent Activity',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+              ),
+              const SizedBox(height: 10),
+              ...appState.transactions.take(5).map((tx) {
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: MoMoColors.navyBackground,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: purchase.category.color.withOpacity(0.4)),
-                  ),
+                  decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: purchase.category.color.withOpacity(0.15),
+                          color: MoMoColors.surfaceLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(purchase.category.icon, color: purchase.category.color, size: 20),
+                        child: Icon(tx.icon, color: MoMoColors.yellow, size: 18),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -684,112 +539,35 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              purchase.merchantOrItemName,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-                              overflow: TextOverflow.ellipsis,
+                              tx.title,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${purchase.formattedTotalRepayable} • Due ${purchase.formattedDueDate}',
+                              tx.subtitle,
                               style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                      ElevatedButton(
-                        onPressed: () {
-                          final success = appState.repayCreditPurchase(purchase.id);
-                          if (success) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Settled ${purchase.merchantOrItemName}! +${purchase.scorePointsEarned} points awarded!'),
-                                backgroundColor: MoMoColors.success,
-                              ),
-                            );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Insufficient wallet balance to settle credit purchase.'),
-                                backgroundColor: MoMoColors.error,
-                              ),
-                            );
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: MoMoColors.yellow,
-                          foregroundColor: MoMoColors.textDark,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      Text(
+                        '${tx.isPositive ? '+' : '-'}R ${tx.amount.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: tx.isPositive ? MoMoColors.success : MoMoColors.textPrimary,
                         ),
-                        child: const Text('Settle', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
                       ),
                     ],
                   ),
                 );
               }),
-              const SizedBox(height: 14),
+              const SizedBox(height: 30),
             ],
-
-
-
-            // Recent Transactions Section
-            const Text(
-              'Recent Activity',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-            ),
-            const SizedBox(height: 10),
-            ...appState.transactions.take(5).map((tx) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: MoMoColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(tx.icon, color: MoMoColors.yellow, size: 18),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tx.title,
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            tx.subtitle,
-                            style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '${tx.isPositive ? '+' : '-'}R ${tx.amount.toStringAsFixed(2)}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: tx.isPositive ? MoMoColors.success : MoMoColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 20),
-          ],
+          ),
         ),
       ),
     );
   }
-
-
 }
