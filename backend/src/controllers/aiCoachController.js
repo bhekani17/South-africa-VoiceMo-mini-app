@@ -63,7 +63,7 @@ Return JSON: { "advice": "string", "credit_impact_tag": "string (e.g. 'Score Boo
     let aiFeedback;
     try {
       const response = await ai.models.generateContent({
-        model: 'gemini-2.0-flash',
+        model: 'gemini-3.6-flash',
         contents: `${systemPrompt}\n\nUser question: ${question}`,
         config: { responseMimeType: 'application/json' },
       });
@@ -168,7 +168,7 @@ Return JSON: { "advice": "string", "credit_impact_tag": "string (or null)", "lev
       contents.push({ role: 'user', parts: [{ text: userQuery }] });
 
       const response = await ai.models.generateContent({
-        model: 'gemini-2.0-flash',
+        model: 'gemini-3.6-flash',
         contents: contents,
         config: { 
           systemInstruction: systemPrompt,
