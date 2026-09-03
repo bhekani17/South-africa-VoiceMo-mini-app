@@ -23,146 +23,200 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     }
   }
 
-  void _showSpazaShopLedgerModal(BuildContext context, PartnerOffer offer) {
+    void _showSpazaShopLedgerModal(BuildContext context, PartnerOffer offer) {
+    List<Map<String, dynamic>> items = [
+      {'name': 'White Star Maize Meal (10kg)', 'qty': 1, 'price': 120.00, 'isPaid': false, 'isSelected': true},
+      {'name': 'Albany Superior Bread', 'qty': 2, 'price': 36.00, 'isPaid': false, 'isSelected': true},
+      {'name': 'Sunfoil Cooking Oil (2L)', 'qty': 1, 'price': 85.00, 'isPaid': true, 'isSelected': false},
+    ];
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        height: MediaQuery.of(ctx).size.height * 0.75,
-        padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
-        decoration: const BoxDecoration(
-          color: MoMoColors.navyBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      builder: (ctx) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setModalState) {
+          double totalToSettle = items
+            .where((item) => !item['isPaid'] && item['isSelected'])
+            .fold(0.0, (sum, item) => sum + item['price']);
+          
+          int totalSelected = items.where((item) => !item['isPaid'] && item['isSelected']).length;
+
+          return Container(
+            height: MediaQuery.of(ctx).size.height * 0.75,
+            padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
+            decoration: const BoxDecoration(
+              color: MoMoColors.navyBackground,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
-                    width: 32,
-                    height: 32,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Spaza Ledger',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                    ),
+                    const Spacer(),
+                    IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: const [
+                          Text('Credit Limit', style: TextStyle(color: MoMoColors.textSecondary)),
+                          Text('R 200.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: const [
+                          Text('Available Balance', style: TextStyle(color: MoMoColors.textSecondary)),
+                          Text('R 39.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.success)),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  'Spaza Ledger',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                const SizedBox(height: 24),
+                const Text(
+                  'Itemized Transactions',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
                 ),
-                const Spacer(),
-                IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      return _buildSpazaItem(
+                        name: item['name'],
+                        qty: item['qty'],
+                        price: item['price'],
+                        isPaid: item['isPaid'],
+                        isSelected: item['isSelected'],
+                        onTap: () {
+                          if (!item['isPaid']) {
+                            setModalState(() {
+                              item['isSelected'] = !item['isSelected'];
+                            });
+                          }
+                        },
+                      );
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 24, top: 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: MoMoColors.yellow,
+                        foregroundColor: MoMoColors.textDark,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        disabledBackgroundColor: MoMoColors.surfaceLight,
+                        disabledForegroundColor: MoMoColors.textMuted,
+                      ),
+                      onPressed: totalSelected > 0 ? () {
+                        Navigator.pop(ctx);
+                        AppScope.of(context).addPoints(15);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Unpaid items (${totalSelected}) settled! +15 Points'), backgroundColor: MoMoColors.success),
+                        );
+                      } : null,
+                      child: Text('Settle Selected (R ${totalToSettle.toStringAsFixed(2)})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Text('Credit Limit', style: TextStyle(color: MoMoColors.textSecondary)),
-                      Text('R 200.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Text('Available Balance', style: TextStyle(color: MoMoColors.textSecondary)),
-                      Text('R 39.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.success)),
-                    ],
-                  ),
-                ],
+          );
+        }
+      ),
+    );
+  }
+
+  Widget _buildSpazaItem({
+    required String name, 
+    required int qty, 
+    required double price, 
+    required bool isPaid, 
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: MoMoColors.surfaceLight,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isPaid 
+                ? MoMoColors.success.withOpacity(0.3) 
+                : (isSelected ? MoMoColors.yellow : MoMoColors.borderSubtle),
+            width: isSelected && !isPaid ? 2.0 : 1.0,
+          ),
+        ),
+        child: Row(
+          children: [
+            if (!isPaid) ...[
+              Icon(
+                isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                color: isSelected ? MoMoColors.yellow : MoMoColors.textMuted,
+                size: 20,
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Itemized Transactions',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(width: 12),
+            ],
             Expanded(
-              child: ListView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSpazaItem('White Star Maize Meal (10kg)', 1, 120.00, false),
-                  _buildSpazaItem('Albany Superior Bread', 2, 36.00, false),
-                  _buildSpazaItem('Sunfoil Cooking Oil (2L)', 1, 85.00, true),
+                  Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: MoMoColors.textPrimary)),
+                  const SizedBox(height: 4),
+                  Text('Qty: $qty • R ${price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary)),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24, top: 12),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: MoMoColors.yellow,
-                    foregroundColor: MoMoColors.textDark,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    AppScope.of(context).addPoints(15);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Unpaid items settled! +15 Points'), backgroundColor: MoMoColors.success),
-                    );
-                  },
-                  child: const Text('Settle Unpaid Items (R 156.00)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: isPaid ? MoMoColors.success.withOpacity(0.1) : MoMoColors.textMuted.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                isPaid ? 'Paid' : 'Unpaid',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: isPaid ? MoMoColors.success : MoMoColors.textMuted,
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSpazaItem(String name, int qty, double price, bool isPaid) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: MoMoColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isPaid ? MoMoColors.success.withOpacity(0.3) : MoMoColors.borderSubtle),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: MoMoColors.textPrimary)),
-                const SizedBox(height: 4),
-                Text('Qty: $qty • R ${price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary)),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: isPaid ? MoMoColors.success.withOpacity(0.1) : MoMoColors.textMuted.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              isPaid ? 'Paid' : 'Unpaid',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: isPaid ? MoMoColors.success : MoMoColors.textMuted,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
