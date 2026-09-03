@@ -72,7 +72,7 @@ class CumulativeTierBenefitsWidget extends StatelessWidget {
                       border: Border.all(color: currentTier.primaryColor.withOpacity(0.6)),
                     ),
                     child: Text(
-                      'Score: $currentScore / 1000',
+                      'Score: $currentScore / ${currentTier.maxScore}',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
@@ -343,7 +343,7 @@ class CumulativeTierBenefitsWidget extends StatelessWidget {
 
               _buildTierProgressRow(
                 tierNum: '3',
-                title: 'THRIVE (Score 600–799)',
+                title: 'THRIVE (Score 600–700)',
                 subtitle: 'MoMo Move & Emergency Cash',
                 randCapBadge: 'Max Cap: R 3,000',
                 activeCap: tierIndex == 2 ? dynamicCap : null,
@@ -362,7 +362,7 @@ class CumulativeTierBenefitsWidget extends StatelessWidget {
 
               _buildTierProgressRow(
                 tierNum: '4',
-                title: 'PRIME (Score 800–1000)',
+                title: 'PRIME (Score 701–1000)',
                 subtitle: 'Device & Merchant Finance',
                 randCapBadge: 'Max Cap: R 15,000',
                 activeCap: tierIndex == 3 ? dynamicCap : null,

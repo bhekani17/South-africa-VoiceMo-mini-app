@@ -111,7 +111,7 @@ class CreditTier {
     name: 'THRIVE',
     tierLevel: 'Tier 3',
     minScore: 600,
-    maxScore: 799,
+    maxScore: 700,
     primaryColor: MoMoColors.tier3Thrive,
     badgeBg: Color(0xFF451A03),
     loanAccessDescription: 'MoMo Move transport advance & Emergency Finance via MoMo Disbursements',
@@ -129,7 +129,7 @@ class CreditTier {
     type: TierType.prime,
     name: 'PRIME',
     tierLevel: 'Tier 4',
-    minScore: 800,
+    minScore: 701,
     maxScore: 1000,
     primaryColor: MoMoColors.tier4Prime,
     badgeBg: Color(0xFF2E1065),
@@ -153,7 +153,7 @@ class CreditTier {
   static CreditTier fromScore(int score) {
     if (score <= 399) return start;
     if (score <= 599) return grow;
-    if (score <= 799) return thrive;
+    if (score <= 700) return thrive;
     return prime;
   }
 
