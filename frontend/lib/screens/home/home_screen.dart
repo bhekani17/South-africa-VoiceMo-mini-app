@@ -279,17 +279,34 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const MoCreditLogo(size: 26, isDark: true),
         centerTitle: false,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: MoMoColors.textPrimary),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('All MoCredit notifications are up to date.'),
-                  backgroundColor: MoMoColors.teal,
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: MoMoColors.yellowLight,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: MoMoColors.yellow, width: 1.2),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircleAvatar(
+                  radius: 4,
+                  backgroundColor: MoMoColors.yellowDark,
                 ),
-              );
-            },
+                SizedBox(width: 5),
+                Text(
+                  'MoMo Mini App',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: MoMoColors.textDark,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 12),
         ],
       ),
       body: SingleChildScrollView(
