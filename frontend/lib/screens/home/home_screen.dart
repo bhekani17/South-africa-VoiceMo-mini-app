@@ -455,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () => widget.onNavigateToTab?.call(2),
+                            onPressed: () => widget.onNavigateToTab?.call(3),
                             icon: const Icon(Icons.shopping_bag_rounded, size: 18),
                             label: const Text('Pay with Credit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                             style: ElevatedButton.styleFrom(
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
                   ),
                   TextButton(
-                    onPressed: () => widget.onNavigateToTab?.call(2), // Marketplace tab
+                    onPressed: () => widget.onNavigateToTab?.call(3), // Marketplace tab
                     child: const Text('View All >', style: TextStyle(color: MoMoColors.yellow, fontSize: 13, fontWeight: FontWeight.w800)),
                   ),
                 ],
@@ -511,7 +511,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                         return;
                       }
-                      widget.onNavigateToTab?.call(2); // Go to marketplace
+                      widget.onNavigateToTab?.call(3); // Go to marketplace
                     },
                     child: Container(
                       padding: const EdgeInsets.all(12),

@@ -9,7 +9,7 @@ class MoMoColors {
   // Light Backgrounds & Surfaces (MTN MoMo white style)
   static const Color navyBackground = Color(0xFFFFFFFF);   // White app background
   static const Color navyDeep       = Color(0xFFF0F2F5);   // Section backgrounds
-  static const Color cardNavy       = Color(0xFFF8F9FB);   // Cards
+  static const Color cardNavy       = Color(0xFFEAF4FF);   // Blue Cards
   static const Color surfaceLight   = Color(0xFFEFF1F5);   // Input fills / pressed states
   static const Color borderSubtle   = Color(0xFFE2E6ED);   // Dividers / borders
 
