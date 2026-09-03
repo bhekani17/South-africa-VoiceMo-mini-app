@@ -537,3 +537,411 @@ export async function createSandboxApiKey(env = {}, apiUserUuid) {
   const data = await handleResponse(res);
   return data.apiKey;
 }
+
+/**
+ * ── 1. BC-AUTHORIZE (OpenID Connect CIBA Backchannel Authorize) ──
+ * POST /collection/v1_0/bc-authorize
+ */
+export async function bcAuthorize(env = {}, { msisdn, scope = 'profile', callbackUrl }) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+  const formattedPhone = formatMsisdn(msisdn);
+
+  const bodyParams = new URLSearchParams();
+  bodyParams.append('login_hint', `ID:${formattedPhone}/MSISDN`);
+  bodyParams.append('scope', scope);
+  bodyParams.append('access_type', 'offline');
+
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'X-Target-Environment': targetEnv,
+    'Ocp-Apim-Subscription-Key': subKey,
+    'Content-Type': 'application/x-www-form-urlencoded',
+  };
+  if (callbackUrl) headers['X-Callback-Url'] = callbackUrl;
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/bc-authorize`, {
+    method: 'POST',
+    headers,
+    body: bodyParams.toString(),
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 2. CREATE INVOICE ──
+ * POST /collection/v1_0/invoice
+ */
+export async function createInvoice(env = {}, {
+  referenceId = generateReferenceId(),
+  amount,
+  currency,
+  recipientPhone,
+  intendedPayerPhone,
+  description = 'MoMo Invoice',
+  validityDuration = 86400
+}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const payload = {
+    externalId: referenceId.substring(0, 8),
+    amount: String(amount),
+    currency: currency || env.MOMO_CURRENCY || 'ZAR',
+    validityDuration,
+    intendedPayer: {
+      partyIdType: 'MSISDN',
+      partyId: formatMsisdn(intendedPayerPhone || recipientPhone)
+    },
+    payee: {
+      partyIdType: 'MSISDN',
+      partyId: formatMsisdn(recipientPhone)
+    },
+    description
+  };
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/invoice`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload)
+  });
+
+  await handleResponse(res);
+  return { referenceId, status: 'PENDING' };
+}
+
+/**
+ * ── 3. GET INVOICE STATUS ──
+ * GET /collection/v1_0/invoice/{referenceId}
+ */
+export async function getInvoiceStatus(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/invoice/${referenceId}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 4. CANCEL INVOICE ──
+ * DELETE /collection/v1_0/invoice/{referenceId}
+ */
+export async function cancelInvoice(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/invoice/${referenceId}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 5. PRE-APPROVAL (RECURRING PAYMENTS / MANDATE) ──
+ * POST /collection/v1_0/preapproval
+ */
+export async function preApproval(env = {}, {
+  referenceId = generateReferenceId(),
+  payerPhone,
+  payerCurrency = 'ZAR',
+  payerMessage = 'MoMo Pre-Approval Mandate',
+  validityTime = 86400 * 30
+}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const payload = {
+    payer: {
+      partyIdType: 'MSISDN',
+      partyId: formatMsisdn(payerPhone)
+    },
+    payerCurrency: payerCurrency || env.MOMO_CURRENCY || 'ZAR',
+    payerMessage,
+    validityTime
+  };
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/preapproval`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload)
+  });
+
+  await handleResponse(res);
+  return { referenceId, status: 'PENDING' };
+}
+
+/**
+ * ── 6. GET PRE-APPROVAL STATUS ──
+ * GET /collection/v1_0/preapproval/{referenceId}
+ */
+export async function getPreApprovalStatus(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/preapproval/${referenceId}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 7. GET APPROVED PRE-APPROVALS ──
+ * GET /collection/v1_0/preapproval
+ */
+export async function getApprovedPreApprovals(env = {}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/preapproval`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 8. CANCEL PRE-APPROVAL ──
+ * PUT /collection/v1_0/preapproval/{referenceId}
+ */
+export async function cancelPreApproval(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/preapproval/${referenceId}`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 9. GET USER INFO WITH CONSENT ──
+ * GET /collection/v1_0/accountholder/MSISDN/{phone}/userinfo
+ */
+export async function getUserInfoWithConsent(env = {}, phone) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+  const formattedPhone = formatMsisdn(phone);
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/accountholder/MSISDN/${formattedPhone}/userinfo`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 10. REQUEST TO PAY DELIVERY NOTIFICATION ──
+ * POST /collection/v1_0/requesttopay/{referenceId}/deliverynotification
+ */
+export async function requestToPayDeliveryNotification(env = {}, referenceId, notificationMessage = 'Payment Processed Successfully') {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'collection');
+  const token = await getAccessToken(env, 'collection');
+
+  const res = await fetch(`${baseUrl}/collection/v1_0/requesttopay/${referenceId}/deliverynotification`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+      'notificationMessage': notificationMessage
+    },
+    body: JSON.stringify({
+      notificationMessage
+    })
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * ── 11. REQUEST TO WITHDRAW (V1) ──
+ * POST /disbursement/v1_0/deposit
+ */
+export async function requestToWithdrawV1(env = {}, {
+  referenceId = generateReferenceId(),
+  phone,
+  amount,
+  currency,
+  payerMessage = 'MoMo Withdrawal',
+  payeeNote = 'MoMo Withdrawal'
+}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'disbursement');
+  const token = await getAccessToken(env, 'disbursement');
+  const formattedPhone = formatMsisdn(phone);
+
+  const payload = {
+    amount: String(amount),
+    currency: currency || env.MOMO_CURRENCY || 'ZAR',
+    externalId: referenceId.substring(0, 8),
+    payee: {
+      partyIdType: 'MSISDN',
+      partyId: formattedPhone
+    },
+    payerMessage,
+    payeeNote
+  };
+
+  const res = await fetch(`${baseUrl}/disbursement/v1_0/deposit`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload)
+  });
+
+  await handleResponse(res);
+  return { referenceId, status: 'PENDING' };
+}
+
+/**
+ * ── 12. REQUEST TO WITHDRAW (V2) ──
+ * POST /disbursement/v2_0/deposit
+ */
+export async function requestToWithdrawV2(env = {}, {
+  referenceId = generateReferenceId(),
+  phone,
+  amount,
+  currency,
+  payerMessage = 'MoMo Withdrawal v2.0'
+}) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'disbursement');
+  const token = await getAccessToken(env, 'disbursement');
+  const formattedPhone = formatMsisdn(phone);
+
+  const payload = {
+    externalTransactionId: referenceId.substring(0, 12),
+    money: {
+      amount: String(amount),
+      currency: currency || env.MOMO_CURRENCY || 'ZAR'
+    },
+    customerReference: formattedPhone,
+    serviceProviderUserName: 'MOCREDIT',
+    receiverMessage: payerMessage,
+    senderNote: payerMessage
+  };
+
+  const res = await fetch(`${baseUrl}/disbursement/v2_0/deposit`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Reference-Id': referenceId,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload)
+  });
+
+  await handleResponse(res);
+  return { referenceId, status: 'PENDING' };
+}
+
+/**
+ * ── 13. REQUEST TO WITHDRAW TRANSACTION STATUS ──
+ * GET /disbursement/v1_0/deposit/{referenceId}
+ */
+export async function requestToWithdrawTransactionStatus(env = {}, referenceId) {
+  const baseUrl = getBaseUrl(env);
+  const targetEnv = getTargetEnvironment(env);
+  const subKey = getSubscriptionKey(env, 'disbursement');
+  const token = await getAccessToken(env, 'disbursement');
+
+  const res = await fetch(`${baseUrl}/disbursement/v1_0/deposit/${referenceId}`, {
+    method: 'GET',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'X-Target-Environment': targetEnv,
+      'Ocp-Apim-Subscription-Key': subKey,
+    },
+  });
+
+  return await handleResponse(res);
+}
+
+/**
+ * Aliases for catalog conformance:
+ */
+export const validateAccountHolderStatus = checkAccountHolderActive;
+export const getPaymentStatus = getPaymentV2Status;
+export const requesttoPay = requestToPay;
+export const requesttoPayTransactionStatus = checkRequestToPayStatus;
+export const createAccessToken = getAccessToken;
+

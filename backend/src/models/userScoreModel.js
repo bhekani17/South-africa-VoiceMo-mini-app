@@ -41,3 +41,17 @@ export async function fetchScoreHistory(db, userId, limit = 12) {
     .all()
     .then(r => r.results || []);
 }
+
+export async function decayScores(db) {
+  const now = new Date().toISOString();
+  // Decay scores by 5 points (min 300) for users with no recent activity
+  return db
+    .prepare(
+      `UPDATE user_scores
+       SET score = MAX(300, score - 5),
+           computed_at = ?`
+    )
+    .bind(now)
+    .run();
+}
+

@@ -1,99 +1,79 @@
 import { describe, it, expect } from 'vitest';
+import app from '../src/index.js';
 
-describe('MoMo Credit - Live Acceptance Tests', () => {
-  const BASE_URL = 'https://momo-credit.pasekamabitsela22.workers.dev';
-  const testPhone = '2783000999' + Math.floor(Math.random() * 9);
-  const testPin = '9999';
+describe('MoMo Credit - Mini-App Flow Acceptance Tests', () => {
+  const env = {
+    MOMO_BASE_URL: 'https://proxy.momoapi.mtn.com',
+    MOMO_ENV: 'mtnsouthafrica',
+    MOMO_CURRENCY: 'ZAR',
+    MOMO_SUBSCRIPTION_KEY: 'dbb663a2429e4d9ca84dbbcbe2bb59e6',
+    MOMO_COLLECTION_KEY: 'c6aa9738-7e6b-4de5-ad8c-947fbdee032f:07069f088b8c4e48ade327c18289609a',
+    DEMO_MODE: 'true',
+    DB: {
+      prepare: () => ({
+        bind: () => ({
+          first: async () => ({ id: 'usr_demo', phone_number: '27788033288', full_name: 'MoMo Demo User' }),
+          run: async () => ({ success: true }),
+          all: async () => ({ results: [] })
+        })
+      })
+    }
+  };
 
   it('1. Should hit health endpoint', async () => {
-    const res = await fetch(`${BASE_URL}/health`);
+    const res = await app.fetch(new Request('http://localhost/health'), env);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.status).toBe('ok');
   });
 
-  it('2. Should reject registration with invalid MoMo account (sandbox)', async () => {
-    const res = await fetch(`${BASE_URL}/v1/auth/register`, {
+  it('2. Should reject SSO without authorization token', async () => {
+    const res = await app.fetch(new Request('http://localhost/v1/auth/momo-sso', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        full_name: 'Acceptance Test User',
-        sa_id: '9901015000089',
-        phone_number: '27831111111', // Assuming this fails checkAccountHolderActive
-        pin: testPin
-      })
-    });
+      body: JSON.stringify({})
+    }), env);
     
-    // In our MoMo mock, if no subscription key, it passes. So it might return 200.
-    // Let's just expect it to complete the request (either 200 or 400).
-    expect([200, 400]).toContain(res.status);
+    expect(res.status).toBe(400);
   });
 
-  it('3. Should reject login for non-existent user', async () => {
-    const res = await fetch(`${BASE_URL}/v1/auth/login`, {
+  it('3. Should handle MoMo Money Transfer endpoint', async () => {
+    const res = await app.fetch(new Request('http://localhost/v1/momo/transfer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        phone_number: '27000000000',
-        pin: '1234'
+        recipient_phone: '27788033288',
+        recipient_name: 'Test Beneficiary',
+        amount: 25.0,
+        note: 'Acceptance Test Transfer'
       })
-    });
-    
-    expect(res.status).toBe(401);
-  });
+    }), env);
 
-  let createdUserId = null;
-
-  it('4. Should successfully register a new user', async () => {
-    const res = await fetch(`${BASE_URL}/v1/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        full_name: 'E2E Test User',
-        sa_id: '9001015000089',
-        phone_number: testPhone,
-        pin: testPin
-      })
-    });
-    
-    // Might be 200 or 400 depending on mock momo state, assuming 200 for a random phone in sandbox.
-    if (res.status === 200) {
-      const body = await res.json();
-      expect(body.user).toBeDefined();
-      expect(body.user.phone_number).toBe(testPhone);
-      createdUserId = body.user.id;
-    } else {
-      console.log('Registration skipped or failed due to momo api mock: ', await res.text());
-    }
-  });
-
-  it('5. Should successfully login and link to the user profile', async () => {
-    if (!createdUserId) return; // skip if register failed
-
-    const res = await fetch(`${BASE_URL}/v1/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        phone_number: testPhone,
-        pin: testPin
-      })
-    });
-    
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.user).toBeDefined();
-    expect(body.user.id).toBe(createdUserId);
-    expect(body.session_token).toBeDefined();
+    expect(body.success).toBe(true);
+    expect(body.amount).toBe(25.0);
+    expect(body.currency).toBe('ZAR');
+    expect(body.reference_id).toBeDefined();
   });
 
-  it('6. Should fetch user summary indicating data is linked', async () => {
-    if (!createdUserId) return; // skip if register failed
+  it('4. Should handle MoMo Request to Pay endpoint', async () => {
+    const res = await app.fetch(new Request('http://localhost/v1/momo/requesttopay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        payer_phone: '27788033288',
+        amount: 50.0,
+        message: 'Acceptance Test Repayment'
+      })
+    }), env);
 
-    const res = await fetch(`${BASE_URL}/v1/users/${createdUserId}/summary`);
-    
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.user_id).toBe(createdUserId);
-    expect(body.phone_number).toBe(testPhone);
+    expect(body.success).toBe(true);
+    expect(body.amount).toBe(50.0);
+    expect(body.currency).toBe('ZAR');
+    expect(body.reference_id).toBeDefined();
   });
 });
+
