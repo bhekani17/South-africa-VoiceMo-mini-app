@@ -222,4 +222,48 @@ class ApiClient {
       isMomoApi: true,
     );
   }
+
+  static Future<Map<String, dynamic>> getScoreBreakdown(String userId) async {
+    return _get('/v1/users/$userId/score/breakdown', label: 'Get Score Breakdown');
+  }
+
+  static Future<Map<String, dynamic>> getScoreHistory(String userId, {int limit = 12}) async {
+    return _get('/v1/users/$userId/score/history?limit=$limit', label: 'Get Score History');
+  }
+
+  static Future<Map<String, dynamic>> getScoreTips(String userId) async {
+    return _get('/v1/users/$userId/score/tips', label: 'Get Score Tips');
+  }
+
+  static Future<Map<String, dynamic>> getLoanEligibility(String userId) async {
+    return _get('/v1/users/$userId/loan-eligibility-preview', label: 'Loan Eligibility Preview');
+  }
+
+  static Future<Map<String, dynamic>> syncHistory(String userId) async {
+    return _post('/v1/users/$userId/sync-history', label: 'Sync MoMo History');
+  }
+
+  static Future<Map<String, dynamic>> rolloverLoan(String loanId) async {
+    return _post('/v1/loans/$loanId/rollover', label: 'Rollover Loan');
+  }
+
+  static Future<Map<String, dynamic>> claimDailyLogin(String userId) async {
+    return _post('/v1/users/$userId/gamification/login', label: 'Daily Login XP');
+  }
+
+  static Future<Map<String, dynamic>> completeQuiz(String userId, {double score = 100}) async {
+    return _post(
+      '/v1/users/$userId/gamification/quiz',
+      body: {'score': score},
+      label: 'Complete Quiz',
+    );
+  }
+
+  static Future<Map<String, dynamic>> submitDispute(String userId, String reason, String details) async {
+    return _post(
+      '/v1/support/disputes/$userId',
+      body: {'reason': reason, 'details': details},
+      label: 'Submit Dispute',
+    );
+  }
 }

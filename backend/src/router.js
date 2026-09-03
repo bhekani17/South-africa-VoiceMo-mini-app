@@ -7,12 +7,14 @@ import { openapiDocument } from './docs/openapi.js';
 import { momoSSOLogin, syncMomoHistory, getUserSummary, deleteUser } from './controllers/userController.js';
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
 import { getAiCoachFeedback, chatAiCoach } from './controllers/aiCoachController.js';
-import { getScore } from './controllers/scoreController.js';
-// import { triggerScoreDecay } from './controllers/systemJobsController.js';
+import { getScore, getScoreBreakdown, getScoreTips, getScoreHistoryHandler } from './controllers/scoreController.js';
+import { applyLoanController, getUserLoansController, repayLoanController, rolloverLoanController, getLoanStatementController, getLoanEligibilityController } from './controllers/loanController.js';
 import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 import { sendMoneyTransfer, requestPayment, getTransferStatus, createPaymentV2Controller, getPaymentV2Controller } from './controllers/transferController.js';
 import { partnerGetScore, bnplRiskCheck, underwritingReport, getPartnerUsage } from './controllers/partnerController.js';
+import { handleMomoWebhook } from './controllers/webhookController.js';
+import { getScoringConfig, updateScoringConfigHandler, getTierLimitsHandler, updateTierLimitsHandler, triggerFeatureEngine, triggerScoringEngine } from './controllers/adminController.js';
 
 import { verifySessionToken, getBearerToken } from './lib/auth.js';
 
@@ -61,22 +63,40 @@ router.delete('/v1/users/:userId/account',     deleteUser);
 
 // ── 2. Credit Builder Engine (Missions, Score, AI) ────────
 router.get('/v1/users/:userId/score',                    getScore);
-router.get('/v1/users/:userId/ai-coach',                  getAiCoachFeedback);
-router.post('/v1/users/:userId/ai-coach/chat',            chatAiCoach);
+router.get('/v1/users/:userId/score/breakdown',          getScoreBreakdown);
+router.get('/v1/users/:userId/score/history',            getScoreHistoryHandler);
+router.get('/v1/users/:userId/score/tips',               getScoreTips);
+router.get('/v1/users/:userId/loan-eligibility-preview', getLoanEligibilityController);
+router.get('/v1/users/:userId/loans',                    getUserLoansController);
+router.get('/v1/users/:userId/ai-coach',                 getAiCoachFeedback);
+router.post('/v1/users/:userId/ai-coach/chat',           chatAiCoach);
 router.post('/v1/users/:userId/gamification/login',      claimDailyLogin);
 router.post('/v1/users/:userId/gamification/quiz',       completeQuiz);
 
-// ── 3. Partner Marketplace & B2B API (External Lenders) ────────
-// Note: These routes would typically be authenticated via x-api-key inside the controller
+// ── 3. Loans & Advances ────────────────────────────────────
+router.post('/v1/loans/apply',                  applyLoanController);
+router.post('/v1/loans/:loanId/repay',          repayLoanController);
+router.post('/v1/loans/:loanId/rollover',       rolloverLoanController);
+router.get('/v1/loans/:loanId/statement',       getLoanStatementController);
+
+// ── 4. Partner Marketplace & B2B API (External Lenders) ────────
 router.get('/v1/partner/users/:userId/score',   partnerGetScore);
 router.post('/v1/partner/bnpl/risk-check',      bnplRiskCheck);
 router.post('/v1/partner/underwriting/report',  underwritingReport);
 router.get('/v1/partner/usage',                 getPartnerUsage);
 
-// ── 4. Background System Triggers (Crons) ───────────────
-// router.post('/v1/system/jobs/score-decay',      triggerScoreDecay);
+// ── 5. MoMo Payment Webhooks ───────────────────────────────
+router.post('/v1/webhooks/momo',                handleMomoWebhook);
 
-// ── 5. Push Notifications & Support ───────────────────────────────
+// ── 6. Admin (requires x-admin-token) ───────────────────────
+router.get('/v1/admin/config',                  getScoringConfig);
+router.post('/v1/admin/config',                 updateScoringConfigHandler);
+router.get('/v1/admin/tier-limits',             getTierLimitsHandler);
+router.post('/v1/admin/tier-limits',            updateTierLimitsHandler);
+router.post('/v1/admin/jobs/features',          triggerFeatureEngine);
+router.post('/v1/admin/jobs/scoring',           triggerScoringEngine);
+
+// ── 7. Push Notifications & Support ───────────────────────────────
 router.post('/v1/notifications/trigger-reminder', triggerReminderPush);
 router.post('/v1/support/disputes/:userId', submitDispute);
 

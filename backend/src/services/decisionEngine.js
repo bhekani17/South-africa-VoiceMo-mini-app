@@ -85,15 +85,14 @@ export async function evaluateLoanApplication(db, env, userId, requestedAmount, 
     // Log fulfilment event
     try {
       await db.prepare(
-        "INSERT INTO transaction_events (id, user_id, event_type, amount, channel, counterparty, status) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        "INSERT OR IGNORE INTO transaction_events (id, user_id, type, amount, currency, counterparty_id, status, reference_id, created_at) VALUES (?, ?, ?, ?, 'ZAR', ?, 'QUEUED', ?, datetime('now'))"
       ).bind(
         `ev_${loan.id}`,
         userId,
-        productType.toUpperCase(),
+        productType.toLowerCase(),
         requestedAmount,
-        'OPERATOR_FULFILMENT_QUEUE',
         'MTN_NETWORK',
-        'QUEUED'
+        loan.id
       ).run();
     } catch (_) {}
 

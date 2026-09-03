@@ -1,4 +1,4 @@
-import { disburseLoan, requestToPay, checkTransferStatus, checkRequestToPayStatus, formatMsisdn, generateReferenceId } from '../services/momoApiClient.js';
+import { disburseLoan, requestToPay, checkTransferStatus, checkRequestToPayStatus, createPaymentsV2, getPaymentV2Status, formatMsisdn, generateReferenceId } from '../services/momoApiClient.js';
 import { errorResponse } from '../lib/errors.js';
 
 /**
@@ -44,16 +44,17 @@ export async function sendMoneyTransfer(c) {
           .run();
 
         await c.env.DB.prepare(
-          'INSERT INTO transaction_events (id, user_id, event_type, amount, channel, counterparty, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
+          'INSERT OR IGNORE INTO transaction_events (id, user_id, type, amount, currency, counterparty_id, status, reference_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime(\'now\'))'
         )
           .bind(
             `tx_send_${Date.now()}`,
             user_id,
-            'TRANSFER_OUT',
+            'disbursement',
             transferAmount,
-            'MOMO_API',
+            c.env.MOMO_CURRENCY || 'ZAR',
             formattedPhone,
-            'COMPLETED'
+            'COMPLETED',
+            referenceId
           )
           .run();
       } catch (dbErr) {

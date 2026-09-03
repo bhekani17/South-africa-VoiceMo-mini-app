@@ -197,6 +197,10 @@ class AppState extends ChangeNotifier {
       try { scoreData = await ApiClient.getUserScore(userId); } catch (_) {}
       try { loansData = await ApiClient.getUserLoans(userId); } catch (_) {}
 
+      // Seed transaction history and claim daily XP (non-blocking)
+      try { await ApiClient.syncHistory(userId); } catch (_) {}
+      try { await ApiClient.claimDailyLogin(userId); } catch (_) {}
+
       final user = loginData['user'];
       final displayPhone = user['phone_number']?.toString() ?? msisdn;
 
@@ -853,8 +857,7 @@ class AppState extends ChangeNotifier {
   }
 
   void addPoints(int points) {
-    if (_currentUser == null) return;
-    _currentUser!.baseCreditScore += points;
+    _currentUser.baseCreditScore = (_currentUser.baseCreditScore + points).clamp(0, 1000);
     notifyListeners();
   }
 

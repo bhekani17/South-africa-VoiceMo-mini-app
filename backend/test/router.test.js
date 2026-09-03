@@ -6,7 +6,7 @@ describe('MoMo Credit Mini-App API', () => {
     const res = await app.fetch(new Request('http://localhost/'));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.service).toBe('MoMo Credit Mini-App API');
+    expect(body.service).toBe('MoMo Credit Builder & Marketplace API');
   });
 
   it('POST /v1/auth/momo-sso should return 400 without token', async () => {
