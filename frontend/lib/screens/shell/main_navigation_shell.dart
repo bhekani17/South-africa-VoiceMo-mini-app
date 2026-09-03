@@ -120,13 +120,13 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
           child: Container(
             decoration: BoxDecoration(
-              color: MoMoColors.navyBackground.withValues(alpha: 0.7),
-              border: const Border(
-                top: BorderSide(color: MoMoColors.borderSubtle, width: 1),
+              color: const Color(0xFF003366).withValues(alpha: 0.85),
+              border: Border(
+                top: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 16,
                   offset: const Offset(0, -4),
                 ),
@@ -184,7 +184,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   Widget _buildNavItem(int index, IconData icon, String label, {bool isCenter = false}) {
     final isSelected = _currentIndex == index;
-    final color = isSelected ? MoMoColors.yellowDark : MoMoColors.yellow.withValues(alpha: 0.7);
+    final color = isSelected ? MoMoColors.yellow : MoMoColors.yellow.withValues(alpha: 0.5);
 
     if (isCenter) {
       return InkWell(
@@ -195,7 +195,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isSelected ? MoMoColors.yellow : MoMoColors.surfaceLight,
+                color: isSelected ? MoMoColors.yellow : MoMoColors.yellow.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 boxShadow: isSelected ? [BoxShadow(color: MoMoColors.yellow.withValues(alpha: 0.4), blurRadius: 10)] : null,
               ),
