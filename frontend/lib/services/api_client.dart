@@ -4,7 +4,10 @@ import '../models/api_exception.dart';
 import 'api_logger.dart';
 
 class ApiClient {
-  static const String baseUrl = 'https://momo-credit.pasekamabitsela22.workers.dev';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://momo-credit.pasekamabitsela22.workers.dev',
+  );
 
   static String? _sessionToken;
 

@@ -1,18 +1,25 @@
-# MOCREDIT — MTN MoMo Credit Score & Lending Engine
+# MoMo Credit API
 
-This repository is organized into frontend and backend components:
+Cloudflare Worker API for MTN MoMo account linking, credit scoring, lending,
+repayments, transfers, support, and scheduled scoring jobs.
 
-## Directory Structure
-```
-.
-├── frontend/    # Flutter Mobile Application (MOCREDIT UI, Gauges, Simulator, Loans)
-└── backend/     # Backend Services & Scoring Engine (Reserved)
-```
+## Development
 
-## Running the Mobile Frontend
-Navigate to the `frontend/` directory:
 ```bash
-cd frontend
-flutter pub get
-flutter run
+cd backend
+npm install
+npm test
+npm run dev
 ```
+
+Apply local D1 migrations with:
+
+```bash
+npm run db:migrate:local
+```
+
+API documentation is available at `/docs` and `/openapi.json` when the Worker
+is running. Configure secrets through Wrangler or a local, untracked
+`backend/.dev.vars` file. Never commit credentials.
+
+See [backend/API_DOCS.md](backend/API_DOCS.md) for the endpoint reference.
