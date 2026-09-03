@@ -217,7 +217,7 @@ class AppState extends ChangeNotifier {
         saIdNumber: '',
         email: '',
         ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
-        baseCreditScore: 660, // DEMO SCORE SO IT CAN INCREASE
+        baseCreditScore: baseScore,
         walletBalance: 0.0,
         memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),
@@ -266,7 +266,7 @@ class AppState extends ChangeNotifier {
         saIdNumber: saId.isNotEmpty ? saId : _currentUser.saIdNumber,
         email: _currentUser.email,
         ficaTier: _currentUser.ficaTier,
-        baseCreditScore: _currentUser.baseCreditScore > 0 ? _currentUser.baseCreditScore : 500,
+        baseCreditScore: _currentUser.baseCreditScore,
         walletBalance: _currentUser.walletBalance,
         memberSince: _currentUser.memberSince,
         lastScoreUpdate: _currentUser.lastScoreUpdate,
