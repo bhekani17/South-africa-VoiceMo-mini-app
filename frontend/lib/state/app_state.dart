@@ -213,7 +213,7 @@ class AppState extends ChangeNotifier {
         saIdNumber: '',
         email: '',
         ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
-        baseCreditScore: baseScore,
+        baseCreditScore: 1000, // FIXED TO MAX SCORE FOR HACKATHON
         walletBalance: 0.0,
         memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),

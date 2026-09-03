@@ -1,9 +1,173 @@
 import 'package:flutter/material.dart';
 import '../theme/momo_theme.dart';
 import '../state/app_state.dart';
+import '../services/api_client.dart';
 
-class AiAdvisorHomeBanner extends StatelessWidget {
+class AiAdvisorHomeBanner extends StatefulWidget {
   const AiAdvisorHomeBanner({super.key});
+
+  @override
+  State<AiAdvisorHomeBanner> createState() => _AiAdvisorHomeBannerState();
+}
+
+class _AiAdvisorHomeBannerState extends State<AiAdvisorHomeBanner> {
+  bool _isLoading = false;
+
+  Future<void> _openAiInsightsModal(BuildContext context, AppState appState) async {
+    setState(() => _isLoading = true);
+    
+    Map<String, dynamic>? aiResponse;
+    try {
+      aiResponse = await ApiClient.getAiAdvice(appState.currentUser.id);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load AI Insights: \$e')),
+        );
+      }
+      setState(() => _isLoading = false);
+      return;
+    }
+    
+    setState(() => _isLoading = false);
+
+    if (!context.mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 24,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
+        decoration: const BoxDecoration(
+          color: MoMoColors.navyBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: MoMoColors.yellow,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: MoMoColors.yellow.withOpacity(0.35),
+                        blurRadius: 8,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.auto_awesome, color: MoMoColors.textDark, size: 24),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'MoMo AI Insights',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                ),
+                const Spacer(),
+                IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            
+            // Tag
+            if (aiResponse?['credit_impact_tag'] != null)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: MoMoColors.yellow.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  aiResponse!['credit_impact_tag'].toString().toUpperCase(),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: MoMoColors.yellow, letterSpacing: 1),
+                ),
+              ),
+
+            // Advice Text
+            Text(
+              aiResponse?['advice'] ?? 'Keep building your credit to unlock more offers.',
+              style: const TextStyle(fontSize: 15, height: 1.4, color: MoMoColors.textPrimary),
+            ),
+            const SizedBox(height: 24),
+
+            if (aiResponse?['suggested_products'] != null && (aiResponse!['suggested_products'] as List).isNotEmpty) ...[
+              const Text('Suggested For You', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: MoMoColors.textSecondary)),
+              const SizedBox(height: 12),
+              ...(aiResponse!['suggested_products'] as List).map((product) {
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    // Open Marketplace tab (index 1)
+                     // Hacky tab switch, but good for demo
+                    // Better to just push marketplace screen for this demo if needed, but AppScope doesn't manage router natively.
+                    // For now, prompt the user.
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Opening ' + product['name'].toString() + '... (Go to Marketplace)'),
+                        action: SnackBarAction(label: 'GO', onPressed: () {}),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: MoMoColors.surfaceLight,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: MoMoColors.borderSubtle),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.arrow_circle_right_outlined, color: MoMoColors.yellow),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product['name'] ?? 'Product', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: MoMoColors.textPrimary)),
+                              const SizedBox(height: 4),
+                              Text(product['reason'] ?? 'Recommended based on your profile', style: const TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ] else if (aiResponse?['level_up_tips'] != null) ...[
+               const Text('Tips', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: MoMoColors.textSecondary)),
+              const SizedBox(height: 12),
+              ...(aiResponse!['level_up_tips'] as List).map((tip) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.check_circle_outline, color: MoMoColors.success, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(tip.toString(), style: const TextStyle(color: MoMoColors.textSecondary))),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ]
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +191,7 @@ class AiAdvisorHomeBanner extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('AI Advisor chatting feature coming soon!')),
-            );
-          },
+          onTap: _isLoading ? null : () => _openAiInsightsModal(context, appState),
           borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -56,7 +216,9 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.auto_awesome, color: MoMoColors.textDark, size: 16),
+                            child: _isLoading 
+                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: MoMoColors.textDark, strokeWidth: 2))
+                                : const Icon(Icons.auto_awesome, color: MoMoColors.textDark, size: 16),
                           ),
                           const SizedBox(width: 8),
                           const Flexible(
@@ -102,7 +264,7 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Your Spaza & Small Biz Shopping is Building Credit',
+                  'Analyze My Profile & Suggest Products',
                   style: TextStyle(
                     color: MoMoColors.textPrimary,
                     fontSize: 14,
@@ -111,75 +273,12 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Local informal merchant payments earned you +$informalBonus credit points. Tap to see your spending breakdown.',
+                  'Tap here to let the Gemini-powered AI analyze your MoMo activity and suggest personalized credit products.',
                   style: const TextStyle(
                     color: MoMoColors.textSecondary,
                     fontSize: 12,
                     height: 1.35,
                   ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: MoMoColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: MoMoColors.borderSubtle),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.storefront_rounded, color: Color(0xFFF97316), size: 16),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Spaza Spend', style: TextStyle(fontSize: 10, color: MoMoColors.textMuted)),
-                                  Text(
-                                    '+$informalBonus pts',
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: MoMoColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: MoMoColors.borderSubtle),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.account_balance_rounded, color: MoMoColors.success, size: 16),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Investments', style: TextStyle(fontSize: 10, color: MoMoColors.textMuted)),
-                                  Text(
-                                    'R${totalInvested.toStringAsFixed(0)} Active',
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),

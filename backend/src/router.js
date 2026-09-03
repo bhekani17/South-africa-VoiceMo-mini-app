@@ -8,7 +8,7 @@ import { momoSSOLogin, syncMomoHistory, getUserSummary, deleteUser } from './con
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
 import { getAiCoachFeedback } from './controllers/aiCoachController.js';
 import { getScore } from './controllers/scoreController.js';
-import { triggerScoreDecay } from './controllers/systemJobsController.js';
+// import { triggerScoreDecay } from './controllers/systemJobsController.js';
 import { submitDispute } from './controllers/supportController.js';
 import { triggerReminderPush } from './controllers/notificationController.js';
 import { sendMoneyTransfer, requestPayment, getTransferStatus, createPaymentV2Controller, getPaymentV2Controller } from './controllers/transferController.js';
@@ -73,7 +73,7 @@ router.post('/v1/partner/underwriting/report',  underwritingReport);
 router.get('/v1/partner/usage',                 getPartnerUsage);
 
 // ── 4. Background System Triggers (Crons) ───────────────
-router.post('/v1/system/jobs/score-decay',      triggerScoreDecay);
+// router.post('/v1/system/jobs/score-decay',      triggerScoreDecay);
 
 // ── 5. Push Notifications & Support ───────────────────────────────
 router.post('/v1/notifications/trigger-reminder', triggerReminderPush);
