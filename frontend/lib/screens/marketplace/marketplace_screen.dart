@@ -13,6 +13,282 @@ class MarketplaceScreen extends StatefulWidget {
 
 class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
+    void _handleOfferTap(BuildContext context, PartnerOffer offer) {
+    if (offer.partnerName == 'Spaza Shop Credit') {
+      _showSpazaShopLedgerModal(context, offer);
+    } else if (offer.partnerName == 'Airtime Advance' || offer.partnerName == 'Data Advance') {
+      _showAirtimeDataSelectionModal(context, offer, isData: offer.partnerName == 'Data Advance');
+    } else {
+      _showPreApprovalModal(context, offer);
+    }
+  }
+
+  void _showSpazaShopLedgerModal(BuildContext context, PartnerOffer offer) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        height: MediaQuery.of(ctx).size.height * 0.75,
+        padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
+        decoration: const BoxDecoration(
+          color: MoMoColors.navyBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                    width: 32,
+                    height: 32,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  'Spaza Ledger',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                ),
+                const Spacer(),
+                IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text('Credit Limit', style: TextStyle(color: MoMoColors.textSecondary)),
+                      Text('R 200.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text('Available Balance', style: TextStyle(color: MoMoColors.textSecondary)),
+                      Text('R 39.00', style: TextStyle(fontWeight: FontWeight.w800, color: MoMoColors.success)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Itemized Transactions',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView(
+                children: [
+                  _buildSpazaItem('White Star Maize Meal (10kg)', 1, 120.00, false),
+                  _buildSpazaItem('Albany Superior Bread', 2, 36.00, false),
+                  _buildSpazaItem('Sunfoil Cooking Oil (2L)', 1, 85.00, true),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24, top: 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: MoMoColors.yellow,
+                    foregroundColor: MoMoColors.textDark,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Unpaid items settled! +10 Points'), backgroundColor: MoMoColors.success),
+                    );
+                  },
+                  child: const Text('Settle Unpaid Items (R 156.00)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpazaItem(String name, int qty, double price, bool isPaid) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: MoMoColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: isPaid ? MoMoColors.success.withOpacity(0.3) : MoMoColors.borderSubtle),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: MoMoColors.textPrimary)),
+                const SizedBox(height: 4),
+                Text('Qty: $qty • R ${price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: isPaid ? MoMoColors.success.withOpacity(0.1) : MoMoColors.textMuted.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              isPaid ? 'Paid' : 'Unpaid',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: isPaid ? MoMoColors.success : MoMoColors.textMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAirtimeDataSelectionModal(BuildContext context, PartnerOffer offer, {required bool isData}) {
+    String selectedNetwork = 'MTN';
+    int selectedAmount = isData ? 49 : 50;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setModalState) {
+          return Container(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            decoration: const BoxDecoration(
+              color: MoMoColors.navyBackground,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      isData ? 'Data Advance' : 'Airtime Advance',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                    ),
+                    const Spacer(),
+                    IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text('Select Network Provider', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: ['MTN', 'Vodacom', 'Cell C', 'Telkom'].map((network) {
+                    final isSelected = selectedNetwork == network;
+                    return ChoiceChip(
+                      label: Text(network),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        if (selected) setModalState(() => selectedNetwork = network);
+                      },
+                      selectedColor: MoMoColors.yellow.withOpacity(0.2),
+                      backgroundColor: MoMoColors.surfaceLight,
+                      labelStyle: TextStyle(
+                        color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
+                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+                Text(isData ? 'Select Data Bundle' : 'Select Airtime Amount', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: (isData ? [15, 49, 85] : [10, 20, 50, 100]).map((amount) {
+                    final isSelected = selectedAmount == amount;
+                    final label = isData 
+                        ? (amount == 15 ? '100MB' : amount == 49 ? '500MB' : '1GB')
+                        : 'R $amount';
+                    return ChoiceChip(
+                      label: Text(label),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        if (selected) setModalState(() => selectedAmount = amount);
+                      },
+                      selectedColor: MoMoColors.yellow.withOpacity(0.2),
+                      backgroundColor: MoMoColors.surfaceLight,
+                      labelStyle: TextStyle(
+                        color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
+                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: MoMoColors.yellow,
+                      foregroundColor: MoMoColors.textDark,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('$selectedNetwork advance successful!'),
+                          backgroundColor: MoMoColors.success,
+                        ),
+                      );
+                    },
+                    child: Text('Advance R $selectedAmount Now', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   void _showPreApprovalModal(BuildContext context, PartnerOffer offer) {
     showModalBottomSheet(
       context: context,
@@ -196,7 +472,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     final bool isStreakLock = offer.requiresThreeMonthStreak && consecutiveMonths < 3;
 
     return GestureDetector(
-      onTap: isLocked ? null : () => _showPreApprovalModal(context, offer),
+      onTap: isLocked ? null : () => _handleOfferTap(context, offer),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
