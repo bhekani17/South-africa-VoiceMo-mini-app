@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../theme/momo_theme.dart';
-import '../../state/app_state.dart';
 import '../../services/sandbox_partner_service.dart';
+import '../../state/app_state.dart';
+import 'dart:ui'; // for ImageFilter
 
-class MarketplaceScreen extends StatelessWidget {
+class MarketplaceScreen extends StatefulWidget {
   const MarketplaceScreen({super.key});
+
+  @override
+  State<MarketplaceScreen> createState() => _MarketplaceScreenState();
+}
+
+class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   void _showPreApprovalModal(BuildContext context, PartnerOffer offer) {
     showModalBottomSheet(
@@ -12,89 +19,89 @@ class MarketplaceScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 40),
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
         decoration: const BoxDecoration(
           color: MoMoColors.navyBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 90,
-              height: 90,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(45),
-                child: Image.network(
-                  'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 50),
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                    width: 32,
+                    height: 32,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Text(
+                  offer.partnerName,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
+                ),
+                const Spacer(),
+                IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+              ],
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Pre-Approved for ${offer.partnerName}',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Because your MoMo Trust Score is excellent, you qualify for this partner offer instantly.',
-              style: const TextStyle(fontSize: 14, color: MoMoColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: MoMoTheme.cardDecoration(color: MoMoColors.surfaceLight),
-              child: Column(
+              decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+              child: Row(
                 children: [
-                  Text(
-                    offer.offerTitle,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: offer.brandColor),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Tap below to share your MoMo profile with ${offer.partnerName} and claim this offer.',
-                    style: const TextStyle(fontSize: 12, color: MoMoColors.textPrimary),
-                    textAlign: TextAlign.center,
-                  ),
+                  const Icon(Icons.check_circle_rounded, color: MoMoColors.success, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Pre-Approved via MoCredit', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(offer.offerTitle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
+                      ],
+                    ),
+                  )
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            const Text(
+              'By continuing, you agree to securely share your MoMo Trust Score and minimal KYC data with this partner.',
+              style: TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
+            ),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: offer.brandColor,
-                  foregroundColor: Colors.white,
+                  backgroundColor: MoMoColors.yellow,
+                  foregroundColor: MoMoColors.textDark,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Offer claimed! Added to your MoMo wallet.'),
+                    SnackBar(
+                      content: Text('Redirecting to ${offer.partnerName}...'),
                       backgroundColor: MoMoColors.success,
                     ),
                   );
                 },
-                child: const Text('Accept Offer & Share Data', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                child: const Text('Accept & Continue', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               ),
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: MoMoColors.textSecondary, fontWeight: FontWeight.w600)),
-            )
           ],
         ),
       ),
@@ -105,10 +112,11 @@ class MarketplaceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = AppScope.of(context);
     final userScore = appState.calculatedScore;
-    final offers = SandboxPartnerService.getOffers();
+    final consecutivePurchaseMonths = appState.currentUser.consecutivePurchaseMonths;
 
-    final unlockedOffers = offers.where((o) => userScore >= o.requiredScore).toList();
-    final lockedOffers = offers.where((o) => userScore < o.requiredScore).toList();
+    final allOffers = SandboxPartnerService.getOffers();
+    final unlockedOffers = allOffers.where((o) => userScore >= o.requiredScore && (!o.requiresThreeMonthStreak || consecutivePurchaseMonths >= 3)).toList();
+    final lockedOffers = allOffers.where((o) => userScore < o.requiredScore || (o.requiresThreeMonthStreak && consecutivePurchaseMonths < 3)).toList();
 
     return Scaffold(
       backgroundColor: MoMoColors.navyBackground,
@@ -161,11 +169,11 @@ class MarketplaceScreen extends StatelessWidget {
 
             if (unlockedOffers.isNotEmpty) ...[
               const Text(
-                '🎉 Pre-Approved For You',
+                '🎉 Active & Pre-Approved For You',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
               ),
               const SizedBox(height: 12),
-              ...unlockedOffers.map((offer) => _buildOfferCard(context, offer, isLocked: false)),
+              ...unlockedOffers.map((offer) => _buildOfferCard(context, offer, isLocked: false, consecutiveMonths: consecutivePurchaseMonths)),
               const SizedBox(height: 24),
             ],
 
@@ -175,7 +183,7 @@ class MarketplaceScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary),
               ),
               const SizedBox(height: 12),
-              ...lockedOffers.map((offer) => _buildOfferCard(context, offer, isLocked: true, userScore: userScore)),
+              ...lockedOffers.map((offer) => _buildOfferCard(context, offer, isLocked: true, userScore: userScore, consecutiveMonths: consecutivePurchaseMonths)),
             ],
             const SizedBox(height: 40),
           ],
@@ -184,7 +192,9 @@ class MarketplaceScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOfferCard(BuildContext context, PartnerOffer offer, {required bool isLocked, int? userScore}) {
+  Widget _buildOfferCard(BuildContext context, PartnerOffer offer, {required bool isLocked, int? userScore, required int consecutiveMonths}) {
+    final bool isStreakLock = offer.requiresThreeMonthStreak && consecutiveMonths < 3;
+
     return GestureDetector(
       onTap: isLocked ? null : () => _showPreApprovalModal(context, offer),
       child: Container(
@@ -253,8 +263,20 @@ class MarketplaceScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'Needs ${offer.requiredScore} pts',
+                            isStreakLock ? 'Requires 3-Mo Streak' : 'Needs ${offer.requiredScore} pts',
                             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.textSecondary),
+                          ),
+                        )
+                      else 
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: MoMoColors.success.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'Active',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.success),
                           ),
                         ),
                     ],
@@ -277,28 +299,51 @@ class MarketplaceScreen extends StatelessWidget {
                     ),
                   ),
                   
-                  if (isLocked && userScore != null) ...[
+                  if (isLocked) ...[
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: userScore / offer.requiredScore,
-                              backgroundColor: Colors.grey.withOpacity(0.2),
-                              valueColor: const AlwaysStoppedAnimation<Color>(MoMoColors.yellow),
-                              minHeight: 6,
+                    if (isStreakLock) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: consecutiveMonths / 3.0,
+                                backgroundColor: Colors.grey.withOpacity(0.2),
+                                valueColor: const AlwaysStoppedAnimation<Color>(MoMoColors.yellow),
+                                minHeight: 6,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${offer.requiredScore - userScore} pts away',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: MoMoColors.textMuted),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '$consecutiveMonths / 3 Months',
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: MoMoColors.textMuted),
+                          ),
+                        ],
+                      ),
+                    ] else if (userScore != null && offer.requiredScore > 0) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: userScore / offer.requiredScore,
+                                backgroundColor: Colors.grey.withOpacity(0.2),
+                                valueColor: const AlwaysStoppedAnimation<Color>(MoMoColors.yellow),
+                                minHeight: 6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${offer.requiredScore - userScore} pts away',
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: MoMoColors.textMuted),
+                          ),
+                        ],
+                      ),
+                    ],
                   ]
                 ],
               ),

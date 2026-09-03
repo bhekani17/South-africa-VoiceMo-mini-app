@@ -15,6 +15,7 @@ class UserProfile {
   double walletBalance;
   DateTime memberSince;
   DateTime lastScoreUpdate;
+  int consecutivePurchaseMonths;
 
   UserProfile({
     required this.id,
@@ -27,6 +28,7 @@ class UserProfile {
     this.walletBalance = 1450.00,
     required this.memberSince,
     required this.lastScoreUpdate,
+    this.consecutivePurchaseMonths = 0,
   });
 
   String get initials {

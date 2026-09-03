@@ -8,6 +8,7 @@ class PartnerOffer {
   final String domain; 
   final IconData iconData; 
   final Color brandColor;
+  final bool requiresThreeMonthStreak;
 
   PartnerOffer({
     required this.partnerName,
@@ -17,12 +18,32 @@ class PartnerOffer {
     required this.domain,
     required this.iconData,
     required this.brandColor,
+    this.requiresThreeMonthStreak = false,
   });
 }
 
 class SandboxPartnerService {
   static List<PartnerOffer> getOffers() {
     return [
+      PartnerOffer(
+        partnerName: 'Spaza Shop Credit',
+        description: 'Instant credit at local participating Spaza shops to buy daily essentials.',
+        offerTitle: 'R200 Local Spaza Credit',
+        requiredScore: 0, // Tier 1 entry
+        domain: 'spaza.co.za', // fake domain for placeholder
+        iconData: Icons.store_mall_directory_rounded,
+        brandColor: const Color(0xFF06B6D4), 
+      ),
+      PartnerOffer(
+        partnerName: 'MTN Airtime Advance',
+        description: 'Get emergency airtime or data now and pay later.',
+        offerTitle: 'R50 Airtime / Data Advance',
+        requiredScore: 0, 
+        domain: 'mtn.co.za',
+        iconData: Icons.cell_wifi_rounded,
+        brandColor: const Color(0xFFFFCC00), 
+        requiresThreeMonthStreak: true,
+      ),
       PartnerOffer(
         partnerName: 'JUMO QwikLoan',
         description: 'Instant short-term cash loans directly to your MoMo wallet.',

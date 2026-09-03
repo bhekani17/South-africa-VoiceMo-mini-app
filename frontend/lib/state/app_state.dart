@@ -91,6 +91,7 @@ class AppState extends ChangeNotifier {
       walletBalance: 0.0,
       memberSince: DateTime.now(),
       lastScoreUpdate: DateTime.now(),
+      consecutivePurchaseMonths: 0,
     );
 
     _factors = [];
@@ -216,6 +217,7 @@ class AppState extends ChangeNotifier {
         walletBalance: 0.0,
         memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),
+        consecutivePurchaseMonths: msisdn == '27761000001' ? 1 : 3, // 1 month for Nomsa, 3 for Sipho to demo unlocked
       );
 
       _activeLoans.clear();
@@ -264,6 +266,7 @@ class AppState extends ChangeNotifier {
         walletBalance: _currentUser.walletBalance,
         memberSince: _currentUser.memberSince,
         lastScoreUpdate: _currentUser.lastScoreUpdate,
+        consecutivePurchaseMonths: _currentUser.consecutivePurchaseMonths,
       );
       notifyListeners();
       return null;
