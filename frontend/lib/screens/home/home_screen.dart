@@ -346,31 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 1. MOCREDIT ClearScore-Style Hero Circle Dial (Featured on Top)
-            ClearScoreCircleHero(
-              score: score,
-              tier: tier,
-              scoreBoost: appState.scoreBoostTotal,
-              onTap: () => widget.onNavigateToTab?.call(1),
-            ),
-            const SizedBox(height: 16),
-
-            // 2. UNLOCKED FOR YOU (Hierarchical Cumulative Tiers)
-            CumulativeTierBenefitsWidget(
-              currentTier: tier,
-              currentScore: score,
-            ),
-            const SizedBox(height: 16),
-
-            // 3. Your Financial Journey (Understand -> Improve -> Unlock -> Grow)
-            const FinancialJourneyCard(),
-            const SizedBox(height: 16),
-
-            // 4. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
-            const AiAdvisorHomeBanner(),
-            const SizedBox(height: 16),
-
-            // 5. MoMo Wallet Balance Card (yellow gradient = all text dark)
+            // 1. MoMo Wallet Balance Card (Solid MTN Yellow)
             Container(
               decoration: MoMoTheme.walletCardDecoration,
               padding: const EdgeInsets.all(18),
@@ -387,10 +363,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'MoMo Wallet Balance',
+                                'MTN MoMo Wallet Balance',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                   color: MoMoColors.textDark,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -474,7 +450,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
+
+            // 2. MOCREDIT ClearScore-Style Hero Circle Dial (Score: 660 / 700)
+            ClearScoreCircleHero(
+              score: score,
+              tier: tier,
+              scoreBoost: appState.scoreBoostTotal,
+              onTap: () => widget.onNavigateToTab?.call(1),
+            ),
+            const SizedBox(height: 16),
+
+            // 3. UNLOCKED FOR YOU (Hierarchical Cumulative Tiers & Advances)
+            CumulativeTierBenefitsWidget(
+              currentTier: tier,
+              currentScore: score,
+            ),
+            const SizedBox(height: 16),
+
+            // 4. Your Financial Journey (Understand -> Improve -> Unlock -> Grow)
+            const FinancialJourneyCard(),
+            const SizedBox(height: 16),
+
+            // 5. MoMo AI Financial Advisor Banner
+            const AiAdvisorHomeBanner(),
+            const SizedBox(height: 16),
 
             // 1.5. MoMo Credit Purchasing Power Card (BNPL)
             Container(
