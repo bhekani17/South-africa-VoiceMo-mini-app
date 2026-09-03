@@ -104,3 +104,97 @@ function buildFallbackAdvice(score, tier, query) {
   const pointsNeeded = Math.max(0, nextTarget - score);
   return `Your ${normTier.toUpperCase()} score of ${score}/1000 is your financial identity on MoMo. Top actions: complete KYC verification (+20 pts instantly), maintain daily wallet activity, pay bills via MoMo, and repay active loans on time (+35 pts each). You need ${pointsNeeded} more points to reach the next tier.`;
 }
+
+export async function chatAiCoach(c) {
+  try {
+    const userId = c.req.param('userId');
+    const body = await c.req.json();
+    const userQuery = body.message || '';
+    const history = body.history || [];
+
+    const user = await getUserById(c.env.DB, userId);
+    if (!user) throw new NotFoundError('User');
+
+    const [features, scoreRecord, loans] = await Promise.all([
+      getUserFeatures(c.env.DB, userId),
+      getLatestScore(c.env.DB, userId),
+      getUserLoans(c.env.DB, userId),
+    ]);
+
+    const activeLoan = loans.find(l => ['disbursed', 'repaying', 'overdue'].includes(l.status));
+    const score = scoreRecord?.score ?? 0;
+    const tier = scoreRecord?.tier ?? 'bronze';
+
+    const financialContext = [
+      `KYC tier: ${user.kyc_tier}`,
+      `Credit score: ${score}/1000 (${tier} tier)`,
+      `Avg monthly inflow: R${features?.avg_monthly_inflow?.toFixed(2) ?? '0.00'}`,
+      `Repayment rate: ${((features?.repayment_success_rate ?? 1) * 100).toFixed(0)}%`,
+      `Bill payment rate: ${((features?.bill_payment_ontime_rate ?? 0.5) * 100).toFixed(0)}%`,
+      `Account age: ${features?.account_age_days ?? 0} days`,
+      activeLoan
+        ? `Active loan: R${activeLoan.principal} (outstanding R${activeLoan.outstanding_balance ?? activeLoan.total_due}, status: ${activeLoan.status})`
+        : 'No active loans',
+    ].join('. ');
+
+    if (!c.env.GEMINI_API_KEY) {
+      return c.json({
+        user_id: userId,
+        score,
+        tier,
+        advice: buildFallbackAdvice(score, tier, userQuery),
+        credit_impact_tag: 'Credit Insight',
+        source: 'local',
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey: c.env.GEMINI_API_KEY });
+
+    const systemPrompt = `You are MoMo AI Financial Advisor — a personalized credit coach for South African MoMo mobile money users.
+You help users improve their MoMo Credit Score (0–1000), understand their tier (Tier 1: START, Tier 2: GROW, Tier 3: THRIVE, Tier 4: PRIME), and make smart financial decisions.
+South African context: Spaza shops, stokvels, Eskom prepaid electricity, MoMo Move transit, airtime/data advances, RSA Retail Savings Bonds, Satrix Top 40 ETF.
+
+User profile: ${financialContext}
+
+Give specific, actionable advice in 1-3 short paragraphs. Be encouraging and practical. Do not use generic advice.
+Return JSON: { "advice": "string", "credit_impact_tag": "string (or null)", "level_up_tips": ["Tip 1", "Tip 2"] }`;
+
+    let aiFeedback;
+    try {
+      const contents = history.map(h => ({
+        role: h.role,
+        parts: [{ text: h.text }]
+      }));
+      contents.push({ role: 'user', parts: [{ text: userQuery }] });
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.0-flash',
+        contents: contents,
+        config: { 
+          systemInstruction: systemPrompt,
+          responseMimeType: 'application/json' 
+        },
+      });
+      aiFeedback = JSON.parse(response.text);
+    } catch (geminiErr) {
+      console.error('[aiCoach chat] Gemini error:', geminiErr.message);
+      aiFeedback = {
+        advice: buildFallbackAdvice(score, tier, userQuery),
+        credit_impact_tag: 'Credit Insight',
+        level_up_tips: [],
+      };
+    }
+
+    return c.json({
+      user_id: userId,
+      score,
+      tier,
+      advice: aiFeedback.advice,
+      credit_impact_tag: aiFeedback.credit_impact_tag,
+      level_up_tips: aiFeedback.level_up_tips || [],
+      source: 'gemini',
+    });
+  } catch (err) {
+    return errorResponse(c, err);
+  }
+}

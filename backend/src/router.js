@@ -6,7 +6,7 @@ import { openapiDocument } from './docs/openapi.js';
 // Controllers
 import { momoSSOLogin, syncMomoHistory, getUserSummary, deleteUser } from './controllers/userController.js';
 import { claimDailyLogin, completeQuiz } from './controllers/gamificationController.js';
-import { getAiCoachFeedback } from './controllers/aiCoachController.js';
+import { getAiCoachFeedback, chatAiCoach } from './controllers/aiCoachController.js';
 import { getScore } from './controllers/scoreController.js';
 // import { triggerScoreDecay } from './controllers/systemJobsController.js';
 import { submitDispute } from './controllers/supportController.js';
@@ -62,6 +62,7 @@ router.delete('/v1/users/:userId/account',     deleteUser);
 // ── 2. Credit Builder Engine (Missions, Score, AI) ────────
 router.get('/v1/users/:userId/score',                    getScore);
 router.get('/v1/users/:userId/ai-coach',                  getAiCoachFeedback);
+router.post('/v1/users/:userId/ai-coach/chat',            chatAiCoach);
 router.post('/v1/users/:userId/gamification/login',      claimDailyLogin);
 router.post('/v1/users/:userId/gamification/quiz',       completeQuiz);
 

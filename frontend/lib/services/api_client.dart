@@ -173,11 +173,14 @@ class ApiClient {
     return _get('/v1/users/$userId/ai-coach', label: 'Get AI Initial Advice');
   }
 
-  static Future<Map<String, dynamic>> getAiCoachAdvice(String userId, String message) async {
+  static Future<Map<String, dynamic>> getAiCoachAdvice(String userId, String message, {List<Map<String, dynamic>>? history}) async {
     if (userId.isEmpty) throw Exception('No user ID');
-    // For GET with query params, just append it
-    return _get(
-      '/v1/users/$userId/ai-coach?q=${Uri.encodeComponent(message)}',
+    return _post(
+      '/v1/users/$userId/ai-coach/chat',
+      body: {
+        'message': message,
+        'history': history ?? [],
+      },
       label: 'Ask AI Coach',
     );
   }
