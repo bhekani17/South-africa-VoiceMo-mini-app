@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../theme/momo_theme.dart';
+import '../../services/sandbox_partner_service.dart';
 import '../../state/app_state.dart';
 import '../../widgets/clear_score_circle_hero.dart';
 import '../../widgets/ai_advisor_home_banner.dart';
@@ -353,12 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
 
             // 1. MOCREDIT ClearScore-Style Hero Circle Dial (Featured on Top)
-            ClearScoreCircleHero(
-              score: score,
-              tier: tier,
-              scoreBoost: appState.scoreBoostTotal,
-              onTap: () => widget.onNavigateToTab?.call(1),
-            ),
+            const ClearScoreCircleHero(),
             const SizedBox(height: 16),
 
             // 2. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
@@ -580,49 +576,59 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Everyday Services',
+                  'Partner Credit Access',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
                 ),
                 TextButton(
-                  onPressed: () => widget.onNavigateToTab?.call(3),
-                  child: const Text('View All >', style: TextStyle(color: MoMoColors.yellow, fontSize: 12, fontWeight: FontWeight.w700)),
+                  onPressed: () => widget.onNavigateToTab?.call(2), // Marketplace tab
+                  child: const Text('View Marketplace >', style: TextStyle(color: MoMoColors.yellow, fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                _buildQuickServiceTile(
-                  icon: Icons.shopping_cart_checkout_rounded,
-                  title: 'Buy on\nCredit',
-                  accentColor: MoMoColors.yellow,
-                  onTap: () => BuyWithCreditSheet.show(context),
-                ),
-                const SizedBox(width: 8),
-                _buildQuickServiceTile(
-                  icon: Icons.bolt_rounded,
-                  title: 'Eskom\nElectricity',
-                  accentColor: const Color(0xFFFF9800),
-                  onTap: () => widget.onNavigateToTab?.call(3),
-                ),
-                const SizedBox(width: 8),
-                _buildQuickServiceTile(
-                  icon: Icons.shopping_bag_outlined,
-                  title: 'Spend\nLimit',
-                  accentColor: const Color(0xFF10B981),
-                  onTap: () => widget.onNavigateToTab?.call(2),
-                ),
-                const SizedBox(width: 8),
-                _buildQuickServiceTile(
-                  icon: Icons.qr_code_scanner_rounded,
-                  title: 'Scan &\nPay QR',
-                  accentColor: const Color(0xFFA855F7),
-                  onTap: () => BuyWithCreditSheet.show(
-                    context,
-                    initialCategory: CreditPurchaseCategory.spazaInformal,
-                  ),
-                ),
-              ],
+            SizedBox(
+              height: 100,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  ...SandboxPartnerService.getOffers().take(4).map((offer) {
+                    return Container(
+                      width: 90,
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                      decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              'https://img.logo.dev/${offer.domain}?token=pk_KTWVOCImTdGSfmRgexKG7g',
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) => Icon(offer.iconData, color: offer.brandColor, size: 24),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            offer.partnerName,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: MoMoColors.textPrimary,
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
             ),
             const SizedBox(height: 22),
 
@@ -785,44 +791,5 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildQuickServiceTile({
-    required IconData icon,
-    required String title,
-    required Color accentColor,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-          decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: accentColor, size: 20),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: MoMoColors.textPrimary,
-                  height: 1.2,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 }

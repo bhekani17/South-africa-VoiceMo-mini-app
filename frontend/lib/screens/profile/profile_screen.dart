@@ -187,64 +187,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // FICA KYC Status Banner
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: MoMoColors.cardNavy,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: user.ficaTier == FicaTier.tier3Full ? MoMoColors.success : MoMoColors.yellow.withOpacity(0.5)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: (user.ficaTier == FicaTier.tier3Full ? MoMoColors.success : MoMoColors.yellow).withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      user.ficaTier == FicaTier.tier3Full ? Icons.verified_rounded : Icons.shield_rounded,
-                      color: user.ficaTier == FicaTier.tier3Full ? MoMoColors.success : MoMoColors.yellow,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.ficaTierLabel,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: MoMoColors.textPrimary),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user.ficaTier == FicaTier.tier3Full
-                              ? 'Max loan access and lowest interest unlocked.'
-                              : 'Upload proof of address to unlock full R15,000 credit.',
-                          style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (user.ficaTier != FicaTier.tier3Full) ...[
-                    ElevatedButton(
-                      onPressed: () => _showFicaUpgradeModal(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: MoMoColors.yellow,
-                        foregroundColor: MoMoColors.textDark,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: const Text('Upgrade', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-
             // Settings & Privacy Options
             const Text(
               'Account & Credit Settings',
