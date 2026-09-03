@@ -39,7 +39,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (errorMsg == null) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
     } else {
       setState(() {
         _isLoading = false;

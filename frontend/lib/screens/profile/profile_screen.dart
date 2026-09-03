@@ -93,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: MoMoColors.cardNavy,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Sign Out', style: TextStyle(color: MoMoColors.textPrimary, fontWeight: FontWeight.w800)),
         content: const Text(
@@ -109,10 +109,6 @@ class ProfileScreen extends StatelessWidget {
             onPressed: () {
               Navigator.pop(ctx);
               AppScope.of(context).logout();
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-                (route) => false,
-              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: MoMoColors.error,
