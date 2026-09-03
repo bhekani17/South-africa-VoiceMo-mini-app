@@ -403,6 +403,75 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              
+              // 1b. Credit Wallet Balance Card
+              Container(
+                decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Available Credit Facility',
+                          style: TextStyle(fontSize: 13, color: MoMoColors.textSecondary, fontWeight: FontWeight.w600),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: MoMoColors.yellow.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: MoMoColors.yellow.withValues(alpha: 0.4)),
+                          ),
+                          child: const Text('MoCredit', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: MoMoColors.yellow)),
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _isBalanceVisible ? currencyFormat.format(appState.availableCreditLimit) : 'R •••••',
+                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: MoMoColors.textPrimary, letterSpacing: -1.0),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => widget.onNavigateToTab?.call(1),
+                            icon: const Icon(Icons.account_balance_wallet_rounded, size: 18),
+                            label: const Text('Get Advance', style: TextStyle(fontWeight: FontWeight.w800)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: MoMoColors.yellow,
+                              foregroundColor: MoMoColors.textDark,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => widget.onNavigateToTab?.call(2),
+                            icon: const Icon(Icons.shopping_bag_rounded, size: 18),
+                            label: const Text('Pay with Credit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: MoMoColors.surfaceLight,
+                              foregroundColor: MoMoColors.textPrimary,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 24),
 
               // 2. Partner Credit Access (Bigger boxes, directly after wallet)
@@ -513,9 +582,98 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
 
               // 5. Recent Activity
-              const Text(
-                'Recent Activity',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Recent Activity',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (ctx) {
+                          return Container(
+                            height: MediaQuery.of(ctx).size.height * 0.85,
+                            padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
+                            decoration: const BoxDecoration(
+                              color: MoMoColors.navyBackground,
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text('All Transactions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: MoMoColors.textPrimary)),
+                                    IconButton(icon: const Icon(Icons.close, color: MoMoColors.textSecondary), onPressed: () => Navigator.pop(ctx)),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: ListView.builder(
+                                    itemCount: appState.transactions.length,
+                                    itemBuilder: (context, index) {
+                                      final tx = appState.transactions[index];
+                                      return Container(
+                                        margin: const EdgeInsets.only(bottom: 8),
+                                        padding: const EdgeInsets.all(14),
+                                        decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: MoMoColors.surfaceLight,
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              child: Icon(tx.icon, color: MoMoColors.yellow, size: 18),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    tx.title,
+                                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary),
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    tx.subtitle,
+                                                    style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Text(
+                                              '${tx.isPositive ? '+' : '-'}R ${tx.amount.toStringAsFixed(2)}',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w800,
+                                                color: tx.isPositive ? MoMoColors.success : MoMoColors.textPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    child: const Text('See All >', style: TextStyle(color: MoMoColors.yellow, fontSize: 13, fontWeight: FontWeight.w800)),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               ...appState.transactions.take(5).map((tx) {
