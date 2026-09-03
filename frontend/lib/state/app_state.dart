@@ -213,7 +213,7 @@ class AppState extends ChangeNotifier {
         saIdNumber: '',
         email: '',
         ficaTier: user['kyc_tier'] == 'verified' ? FicaTier.tier3Full : FicaTier.tier1Basic,
-        baseCreditScore: 1000, // FIXED TO MAX SCORE FOR HACKATHON
+        baseCreditScore: 660, // DEMO SCORE SO IT CAN INCREASE
         walletBalance: 0.0,
         memberSince: DateTime.tryParse(user['created_at']?.toString() ?? '') ?? DateTime.now(),
         lastScoreUpdate: DateTime.now(),
@@ -850,6 +850,12 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return true;
     }
+  }
+
+  void addPoints(int points) {
+    if (_currentUser == null) return;
+    _currentUser!.baseCreditScore += points;
+    notifyListeners();
   }
 
   void depositCashIn(double amount) {

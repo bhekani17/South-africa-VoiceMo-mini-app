@@ -111,8 +111,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   ),
                   onPressed: () {
                     Navigator.pop(ctx);
+                    AppScope.of(context).addPoints(15);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Unpaid items settled! +10 Points'), backgroundColor: MoMoColors.success),
+                      const SnackBar(content: Text('Unpaid items settled! +15 Points'), backgroundColor: MoMoColors.success),
                     );
                   },
                   child: const Text('Settle Unpaid Items (R 156.00)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
@@ -271,6 +272,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
+                    AppScope.of(context).addPoints(15);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('$selectedNetwork advance successful!'),
@@ -368,6 +370,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
+                    AppScope.of(context).addPoints(15);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Redirecting to ${offer.partnerName}...'),

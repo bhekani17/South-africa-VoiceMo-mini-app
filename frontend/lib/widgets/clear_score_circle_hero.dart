@@ -11,11 +11,18 @@ class ClearScoreCircleHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppScope.of(context);
-    final score = appState.calculatedScore;
-    final tier = CreditTier.fromScore(score);
-    final pointsToNext = tier.nextTier != null ? (tier.nextTier!.minScore - score) : 0;
-
-    return GestureDetector(
+    final finalScore = appState.calculatedScore;
+    
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: finalScore.toDouble()),
+      duration: const Duration(milliseconds: 1500),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedScore, child) {
+        final score = animatedScore.toInt();
+        final tier = CreditTier.fromScore(score);
+        final pointsToNext = tier.nextTier != null ? (tier.nextTier!.minScore - score) : 0;
+        
+        return GestureDetector(
       onTap: () {
         showModalBottomSheet(
           context: context,
@@ -240,6 +247,8 @@ class ClearScoreCircleHero extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 
