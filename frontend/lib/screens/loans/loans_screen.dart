@@ -7,7 +7,6 @@ import '../../models/loan_offer_model.dart';
 import '../../models/credit_purchase_model.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
 import '../../widgets/product_advance_sheet.dart';
-import '../../widgets/three_d_glass_card.dart';
 
 class LoansScreen extends StatefulWidget {
   const LoansScreen({super.key});
@@ -52,8 +51,6 @@ class _LoansScreenState extends State<LoansScreen> {
     final totalLimit = appState.totalCreditLimit;
     final used = appState.usedCreditLimit;
     final creditPurchases = appState.creditPurchases;
-    final score = appState.calculatedScore;
-    final dynamicCap = tier.calculateDynamicCap(score);
 
     return Scaffold(
       backgroundColor: MoMoColors.navyBackground,
@@ -85,11 +82,28 @@ class _LoansScreenState extends State<LoansScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. 3D Glassmorphic Available to Spend Hero Card
-            ThreeDGlassCard(
-              isDark: false,
-              glowColor: tier.primaryColor,
+            // 1. Available to Spend Hero Card
+            Container(
               padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    tier.primaryColor.withOpacity(0.25),
+                    MoMoColors.cardNavy,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: tier.primaryColor.withOpacity(0.5)),
+                boxShadow: [
+                  BoxShadow(
+                    color: tier.primaryColor.withOpacity(0.12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -101,7 +115,7 @@ class _LoansScreenState extends State<LoansScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: tier.primaryColor.withOpacity(0.15),
+                              color: tier.primaryColor.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(Icons.shopping_bag_rounded, color: tier.primaryColor, size: 20),
@@ -118,14 +132,13 @@ class _LoansScreenState extends State<LoansScreen> {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                         decoration: BoxDecoration(
-                          color: tier.primaryColor.withOpacity(0.15),
+                          color: tier.primaryColor.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: tier.primaryColor.withOpacity(0.4)),
                         ),
                         child: Text(
-                          '${tier.name} Tier • Cap: ${tier.maxLoanLimitFormatted}',
+                          '${tier.name} Tier',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
@@ -159,7 +172,7 @@ class _LoansScreenState extends State<LoansScreen> {
                       value: totalLimit > 0 ? (available / totalLimit).clamp(0.0, 1.0) : 0.0,
                       backgroundColor: MoMoColors.surfaceLight,
                       valueColor: AlwaysStoppedAnimation<Color>(tier.primaryColor),
-                      minHeight: 8,
+                      minHeight: 6,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -168,15 +181,15 @@ class _LoansScreenState extends State<LoansScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Dynamic Tier Cap: R ${dynamicCap.toStringAsFixed(0)}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: MoMoColors.textPrimary),
+                          'Total Approved: ${_currencyFormat.format(totalLimit)}',
+                          style: const TextStyle(fontSize: 11, color: MoMoColors.textMuted),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Max Tier Cap: ${tier.maxLoanLimitFormatted}',
+                          'Spent: ${_currencyFormat.format(used)}',
                           style: const TextStyle(fontSize: 11, color: MoMoColors.textMuted),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -188,14 +201,14 @@ class _LoansScreenState extends State<LoansScreen> {
                   const SizedBox(height: 12),
 
                   // Explanation
-                  Row(
+                  const Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded, size: 14, color: MoMoColors.teal),
-                      const SizedBox(width: 6),
+                      Icon(Icons.info_outline_rounded, size: 14, color: MoMoColors.yellow),
+                      SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Credit limit scales automatically with your score from ${tier.minLoanLimitFormatted} up to ${tier.maxLoanLimitFormatted} in ${tier.name}.',
-                          style: const TextStyle(fontSize: 11, color: MoMoColors.textSecondary, height: 1.3),
+                          'Not a cash loan. Spend directly at local Spazas, shops & utility bills with 0% interest for 14 days.',
+                          style: TextStyle(fontSize: 11, color: MoMoColors.textSecondary, height: 1.3),
                         ),
                       ),
                     ],

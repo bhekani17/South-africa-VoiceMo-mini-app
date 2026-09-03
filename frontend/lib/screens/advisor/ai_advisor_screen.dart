@@ -309,7 +309,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> with SingleTickerProv
             Container(
               padding: const EdgeInsets.all(6),
               decoration: const BoxDecoration(
-                color: MoMoColors.teal,
+                gradient: LinearGradient(colors: [Color(0xFF818CF8), Color(0xFF4F46E5)]),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
@@ -460,7 +460,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> with SingleTickerProv
             Container(
               padding: const EdgeInsets.all(6),
               decoration: const BoxDecoration(
-                color: MoMoColors.teal,
+                gradient: LinearGradient(colors: [Color(0xFF818CF8), Color(0xFF4F46E5)]),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.auto_awesome, color: Colors.white, size: 14),
@@ -588,9 +588,13 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> with SingleTickerProv
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: MoMoColors.tealLight,
+              gradient: const LinearGradient(
+                colors: [Color(0xFF431407), Color(0xFF1E293B)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
+              border: Border.all(color: const Color(0xFFF97316).withOpacity(0.4)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,9 +800,13 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> with SingleTickerProv
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: MoMoColors.tealLight,
+              gradient: const LinearGradient(
+                colors: [Color(0xFF065F46), Color(0xFF0F172A)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
+              border: Border.all(color: MoMoColors.success.withOpacity(0.4)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,7 +814,7 @@ class _AiAdvisorScreenState extends State<AiAdvisorScreen> with SingleTickerProv
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total Local Portfolio Value', style: TextStyle(fontSize: 12, color: MoMoColors.textSecondary)),
+                    const Text('Total Local Portfolio Value', style: TextStyle(fontSize: 12, color: Color(0xFFA7F3D0))),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(

@@ -7,8 +7,6 @@ import '../../widgets/tier_badge.dart';
 import '../../widgets/factor_card.dart';
 import '../../widgets/score_trend_chart.dart';
 import '../../widgets/score_simulator_sheet.dart';
-import '../../widgets/three_d_glass_card.dart';
-import '../../widgets/mocredit_logo.dart';
 import 'factor_detail_sheet.dart';
 
 class CreditHubScreen extends StatefulWidget {
@@ -58,7 +56,10 @@ class _CreditHubScreenState extends State<CreditHubScreen> {
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
-        title: const MoCreditLogo(size: 24, isDark: true, showTagline: false),
+        title: const Text(
+          'MOCREDIT Health Hub',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: MoMoColors.textPrimary),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.auto_awesome, color: MoMoColors.yellow),
@@ -72,10 +73,9 @@ class _CreditHubScreenState extends State<CreditHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. 3D Glassmorphic Gauge Section
-            ThreeDGlassCard(
-              isDark: false,
-              glowColor: tier.primaryColor,
+            // 1. Gauge Section
+            Container(
+              decoration: MoMoTheme.cardDecoration(color: MoMoColors.cardNavy),
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               child: Column(
                 children: [
@@ -91,9 +91,13 @@ class _CreditHubScreenState extends State<CreditHubScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: MoMoColors.tealLight,
+                gradient: LinearGradient(
+                  colors: [MoMoColors.yellow.withOpacity(0.2), const Color(0xFF1E293B)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
+                border: Border.all(color: MoMoColors.yellow.withOpacity(0.4)),
               ),
               child: Row(
                 children: [

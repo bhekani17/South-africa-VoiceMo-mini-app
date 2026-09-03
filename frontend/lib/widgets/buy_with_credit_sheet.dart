@@ -381,7 +381,14 @@ class _BuyWithCreditSheetState extends State<BuyWithCreditSheet> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: MoMoColors.tealLight,
+                      gradient: LinearGradient(
+                        colors: [
+                          tier.primaryColor.withOpacity(0.20),
+                          MoMoColors.navyBackground,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: tier.primaryColor.withOpacity(0.4)),
                     ),

@@ -5,9 +5,6 @@ import '../../state/app_state.dart';
 import '../../widgets/clear_score_circle_hero.dart';
 import '../../widgets/ai_advisor_home_banner.dart';
 import '../../widgets/buy_with_credit_sheet.dart';
-import '../../widgets/mocredit_logo.dart';
-import '../../widgets/cumulative_tier_benefits_widget.dart';
-import '../../widgets/financial_journey_card.dart';
 import '../../models/credit_purchase_model.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -276,38 +273,38 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: MoMoColors.navyBackground,
         elevation: 0,
-        title: const MoCreditLogo(size: 26, isDark: true),
-        centerTitle: false,
-        actions: [
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: MoMoColors.yellowLight,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: MoMoColors.yellow, width: 1.2),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 26,
+                height: 26,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+              ),
             ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 4,
-                  backgroundColor: MoMoColors.yellowDark,
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: MoMoColors.yellow,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'MOCREDIT',
+                style: TextStyle(
+                  color: MoMoColors.textDark,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  letterSpacing: 0.8,
                 ),
-                SizedBox(width: 5),
-                Text(
-                  'MoMo Mini App',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: MoMoColors.textDark,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-        ],
+          ],
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -346,7 +343,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 1. MoMo Wallet Balance Card (Solid MTN Yellow)
+            // 1. MOCREDIT ClearScore-Style Hero Circle Dial (Featured on Top)
+            ClearScoreCircleHero(
+              score: score,
+              tier: tier,
+              scoreBoost: appState.scoreBoostTotal,
+              onTap: () => widget.onNavigateToTab?.call(1),
+            ),
+            const SizedBox(height: 16),
+
+            // 2. MoMo AI Financial Advisor Banner (Kasi & Spaza Insights + Local SA Investments)
+            const AiAdvisorHomeBanner(),
+            const SizedBox(height: 16),
+
+            // 3. MoMo Wallet Balance Card (yellow gradient = all text dark)
             Container(
               decoration: MoMoTheme.walletCardDecoration,
               padding: const EdgeInsets.all(18),
@@ -363,10 +373,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'MTN MoMo Wallet Balance',
+                                'MoMo Wallet Balance',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   color: MoMoColors.textDark,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -450,38 +460,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // 2. MOCREDIT ClearScore-Style Hero Circle Dial (Score: 660 / 700)
-            ClearScoreCircleHero(
-              score: score,
-              tier: tier,
-              scoreBoost: appState.scoreBoostTotal,
-              onTap: () => widget.onNavigateToTab?.call(1),
-            ),
-            const SizedBox(height: 16),
-
-            // 3. UNLOCKED FOR YOU (Hierarchical Cumulative Tiers & Advances)
-            CumulativeTierBenefitsWidget(
-              currentTier: tier,
-              currentScore: score,
-            ),
-            const SizedBox(height: 16),
-
-            // 4. Your Financial Journey (Understand -> Improve -> Unlock -> Grow)
-            const FinancialJourneyCard(),
-            const SizedBox(height: 16),
-
-            // 5. MoMo AI Financial Advisor Banner
-            const AiAdvisorHomeBanner(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // 1.5. MoMo Credit Purchasing Power Card (BNPL)
             Container(
               decoration: BoxDecoration(
-                color: MoMoColors.tealLight,
+                gradient: LinearGradient(
+                  colors: [
+                    MoMoColors.yellow.withOpacity(0.18),
+                    MoMoColors.cardNavy,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MoMoColors.teal.withOpacity(0.35)),
+                border: Border.all(color: MoMoColors.yellow.withOpacity(0.35)),
               ),
               padding: const EdgeInsets.all(16),
               child: Column(

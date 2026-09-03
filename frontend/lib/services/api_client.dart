@@ -4,7 +4,10 @@ import '../models/api_exception.dart';
 import 'api_logger.dart';
 
 class ApiClient {
-  static const String baseUrl = 'http://localhost:8787';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://192.168.48.27:8788',
+  );
 
   static String? _sessionToken;
 

@@ -69,14 +69,21 @@ class _ClearScoreCircleHeroState extends State<ClearScoreCircleHero> with Single
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
         decoration: BoxDecoration(
-          color: MoMoColors.darkNavy,
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFF142B4C),
+              const Color(0xFF0C1B30),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: tier.primaryColor.withOpacity(0.5), width: 1.5),
+          border: Border.all(color: tier.primaryColor.withOpacity(0.35), width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: tier.primaryColor.withOpacity(0.18),
-              blurRadius: 24,
-              spreadRadius: 1,
+              color: tier.primaryColor.withOpacity(0.12),
+              blurRadius: 28,
+              spreadRadius: 2,
               offset: const Offset(0, 8),
             ),
           ],
@@ -412,33 +419,28 @@ class _HugeClearScoreGaugePainter extends CustomPainter {
     final activeSweepAngle = totalSweepAngle * progressFraction;
 
     if (activeSweepAngle > 0.01) {
-      // 3D Occlusion shadow under arc
-      final shadowArcPaint = Paint()
-        ..color = Colors.black.withOpacity(0.4)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 4.0
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset(center.dx, center.dy + 3), radius: radius),
-        startAngle,
-        activeSweepAngle,
-        false,
-        shadowArcPaint,
-      );
-
       final activeArcPaint = Paint()
-        ..color = tierColor
+        ..shader = SweepGradient(
+          startAngle: startAngle,
+          endAngle: startAngle + totalSweepAngle,
+          colors: const [
+            Color(0xFFD97706), // Bronze
+            Color(0xFF94A3B8), // Silver
+            Color(0xFFF59E0B), // Gold
+            Color(0xFF06B6D4), // Platinum
+          ],
+          stops: const [0.0, 0.35, 0.70, 1.0],
+          transform: GradientRotation(startAngle - math.pi * 0.75),
+        ).createShader(Rect.fromCircle(center: center, radius: radius))
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
-      // Volumetric glow backdrop for active progress
+      // Glow backdrop for active progress
       final glowPaint = Paint()
-        ..color = tierColor.withOpacity(0.35)
+        ..color = tierColor.withOpacity(0.45)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 4.0
+        ..strokeWidth = strokeWidth + 6.0
         ..strokeCap = StrokeCap.round
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
 
@@ -458,7 +460,7 @@ class _HugeClearScoreGaugePainter extends CustomPainter {
         activeArcPaint,
       );
 
-      // 3. Glowing 3D Spherical Needle at circumference
+      // 3. Glowing Tip Needle Dot at circumference
       final currentAngle = startAngle + activeSweepAngle;
       final needleCenter = Offset(
         center.dx + radius * math.cos(currentAngle),

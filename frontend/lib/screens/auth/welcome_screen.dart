@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/momo_theme.dart';
-import '../../widgets/mocredit_logo.dart';
 import 'login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -15,24 +14,63 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
           child: Column(
             children: [
-              const SizedBox(height: 24),
-              // MOCREDIT Brand Emblem & Logo
-              const Center(
-                child: MoCreditLogo(
-                  size: 56,
-                  showWordmark: true,
-                  showTagline: true,
-                  isDark: true,
-                  customTagline: 'BUILD HEALTH. UNLOCK MORE.',
+              const SizedBox(height: 16),
+              // MOCREDIT Brand Emblem
+              SizedBox(
+                width: 100,
+                height: 100,
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 100,
+                  height: 100,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Center(
+                    child: Icon(
+                      Icons.account_balance_wallet_rounded,
+                      size: 48,
+                      color: MoMoColors.yellow,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 28),
-
+              const SizedBox(height: 24),
+              // App Title & Tagline
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: MoMoColors.yellow,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'MOCREDIT',
+                      style: TextStyle(
+                        color: MoMoColors.textDark,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'South Africa',
+                    style: TextStyle(
+                      color: MoMoColors.textSecondary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               const Text(
-                'Credit That Grows With You',
+                'Financial Power in Your Pocket',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.w900,
                   color: MoMoColors.textPrimary,
                   letterSpacing: -0.5,
@@ -40,7 +78,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Understand your credit health, take actions that boost your score, and unlock cumulative advances from Airtime to MoMo Move and Merchant Finance.',
+                'Unlock zero-collateral consumer micro-advances, transparent credit scoring, and instant wallet disbursement based on how you use MoMo.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

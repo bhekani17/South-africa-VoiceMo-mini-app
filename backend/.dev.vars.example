@@ -1,0 +1,2 @@
+# Local development only. Add provider credentials here when testing live integrations.
+DEMO_MODE=true

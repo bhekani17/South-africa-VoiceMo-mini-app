@@ -51,9 +51,68 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
     final mainApp = Scaffold(
       backgroundColor: MoMoColors.navyBackground,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: screens,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _currentIndex,
+            children: screens,
+          ),
+          
+          // Floating toggle button
+          if (!_isDevPanelOpen)
+            Positioned(
+              top: 100,
+              right: 0,
+              child: GestureDetector(
+                onTap: _toggleDevPanel,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: const BoxDecoration(
+                    color: Colors.black87,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      bottomLeft: Radius.circular(8),
+                    ),
+                    border: Border(
+                      left: BorderSide(color: MoMoColors.yellow, width: 2),
+                      top: BorderSide(color: MoMoColors.yellow, width: 2),
+                      bottom: BorderSide(color: MoMoColors.yellow, width: 2),
+                    )
+                  ),
+                  child: ListenableBuilder(
+                    listenable: ApiLogger.instance,
+                    builder: (context, _) {
+                      final unreadCount = ApiLogger.instance.unreadCount;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.terminal, color: MoMoColors.yellow, size: 16),
+                          if (unreadCount > 0) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.redAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$unreadCount',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            )
+                          ]
+                        ],
+                      );
+                    }
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -130,12 +189,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isSelected ? MoMoColors.teal : MoMoColors.tealLight,
+                color: isSelected ? MoMoColors.yellow : MoMoColors.surfaceLight,
                 shape: BoxShape.circle,
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: MoMoColors.teal.withOpacity(0.35),
+                          color: MoMoColors.yellow.withOpacity(0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         )
@@ -144,7 +203,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               ),
               child: Icon(
                 icon,
-                color: isSelected ? Colors.white : MoMoColors.teal,
+                color: isSelected ? MoMoColors.textDark : MoMoColors.yellow,
                 size: 20,
               ),
             ),
@@ -154,7 +213,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
+                color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
               ),
             ),
           ],
@@ -172,7 +231,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           children: [
             Icon(
               icon,
-              color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
+              color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
               size: 22,
             ),
             const SizedBox(height: 3),
@@ -181,7 +240,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                color: isSelected ? MoMoColors.teal : MoMoColors.textSecondary,
+                color: isSelected ? MoMoColors.yellow : MoMoColors.textSecondary,
               ),
             ),
           ],
