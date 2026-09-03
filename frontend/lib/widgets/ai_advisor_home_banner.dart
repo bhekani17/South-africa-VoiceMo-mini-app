@@ -15,10 +15,10 @@ class AiAdvisorHomeBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: MoMoColors.cardNavy,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: MoMoColors.yellow.withOpacity(0.35), width: 1.2),
+        border: Border.all(color: MoMoColors.blueGreen.withOpacity(0.4), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: MoMoColors.yellow.withOpacity(0.08),
+            color: MoMoColors.blueGreen.withOpacity(0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -47,28 +47,31 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: MoMoColors.yellow,
+                              gradient: const LinearGradient(
+                                colors: MoMoColors.blueGreenGradient,
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: MoMoColors.yellow.withOpacity(0.35),
+                                  color: MoMoColors.blueGreen.withOpacity(0.35),
                                   blurRadius: 8,
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.auto_awesome, color: MoMoColors.textDark, size: 16),
+                            child: const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
                           ),
                           const SizedBox(width: 8),
                           const Flexible(
                             child: Text(
                               'MOMO AI FINANCIAL ADVISOR',
-                              style: TextStyle(
-                                color: MoMoColors.textSecondary,
+                                color: MoMoColors.blueGreenDark,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 0.8,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -78,9 +81,9 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: MoMoColors.yellow.withOpacity(0.15),
+                        color: MoMoColors.blueGreen.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: MoMoColors.yellow.withOpacity(0.4)),
+                        border: Border.all(color: MoMoColors.blueGreen.withOpacity(0.3)),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
@@ -88,18 +91,19 @@ class AiAdvisorHomeBanner extends StatelessWidget {
                           Text(
                             'Ask AI',
                             style: TextStyle(
-                              color: MoMoColors.textDark,
+                              color: MoMoColors.blueGreenDark,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           SizedBox(width: 4),
-                          Icon(Icons.arrow_forward_ios_rounded, color: MoMoColors.textDark, size: 10),
+                          Icon(Icons.arrow_forward_ios_rounded, color: MoMoColors.blueGreenDark, size: 10),
                         ],
                       ),
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 12),
                 const Text(
                   'Your Spaza & Small Biz Shopping is Building Credit',

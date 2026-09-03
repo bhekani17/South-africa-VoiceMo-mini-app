@@ -390,8 +390,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             icon: const Icon(Icons.send_rounded, size: 18),
                             label: const Text('Send', style: TextStyle(fontWeight: FontWeight.w800)),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: MoMoColors.textDark.withOpacity(0.1),
-                              foregroundColor: MoMoColors.textDark,
+                              backgroundColor: MoMoColors.blueGreen,
+                              foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -415,11 +415,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   TextButton(
                     onPressed: () => widget.onNavigateToTab?.call(2), // Marketplace tab
-                    child: const Text('View All >', style: TextStyle(color: MoMoColors.yellow, fontSize: 13, fontWeight: FontWeight.w800)),
+                    child: const Text('View All >', style: TextStyle(color: MoMoColors.blueGreen, fontSize: 13, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
+
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

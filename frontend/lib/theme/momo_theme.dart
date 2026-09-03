@@ -29,15 +29,30 @@ class MoMoColors {
   static const Color platinum    = Color(0xFF0891B2);
   static const Color platinumLight = Color(0xFFCFFAFE);
 
-  // Functional Accents
-  static const Color success      = Color(0xFF10B981);
-  static const Color successLight = Color(0xFFD1FAE5);
-  static const Color warning      = Color(0xFFF59E0B);
-  static const Color danger       = Color(0xFFEF4444);
-  static const Color error        = Color(0xFFEF4444);
-  static const Color info         = Color(0xFF3B82F6);
-  static const Color purple       = Color(0xFF8B5CF6);
+  // Functional Accents & Blue-Green Tone
+  static const Color blueGreen      = Color(0xFF0D9488);   // Vibrant Teal / Blue-Green
+  static const Color blueGreenLight = Color(0xFFCCFBF1);   // Soft Blue-Green background
+  static const Color blueGreenDark  = Color(0xFF115E59);   // Deep Blue-Green text/border
+  static const Color cyanTeal       = Color(0xFF06B6D4);   // Electric Cyan
+  static const Color success        = Color(0xFF10B981);
+  static const Color successLight   = Color(0xFFD1FAE5);
+  static const Color warning        = Color(0xFFF59E0B);
+  static const Color danger         = Color(0xFFEF4444);
+  static const Color error          = Color(0xFFEF4444);
+  static const Color info           = Color(0xFF0284C7);
+  static const Color purple         = Color(0xFF8B5CF6);
+
+  // Gradient definitions
+  static const List<Color> blueGreenGradient = [
+    Color(0xFF0D9488),
+    Color(0xFF0284C7),
+  ];
+  static const List<Color> emeraldBlueGradient = [
+    Color(0xFF10B981),
+    Color(0xFF0D9488),
+  ];
 }
+
 
 class MoMoTheme {
   static ThemeData get lightTheme {
@@ -157,7 +172,24 @@ class MoMoTheme {
     ],
   );
 
+  static BoxDecoration get blueGreenCardDecoration => BoxDecoration(
+    gradient: const LinearGradient(
+      colors: [Color(0xFF0D9488), Color(0xFF0284C7)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    borderRadius: BorderRadius.circular(20),
+    boxShadow: [
+      BoxShadow(
+        color: MoMoColors.blueGreen.withOpacity(0.30),
+        blurRadius: 18,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  );
+
   static BoxDecoration gradientBadge(List<Color> colors) {
+
     return BoxDecoration(
       gradient: LinearGradient(
         colors: colors,
